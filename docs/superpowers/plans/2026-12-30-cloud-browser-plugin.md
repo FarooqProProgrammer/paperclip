@@ -18,8 +18,8 @@
 
 ## Tasks
 
-- [ ] 1. `src/net-guard.ts`: `isPublicAddress(ip)`, `startGuardProxy(lookup?)`; tests for each address class, redirect host and CONNECT.
-- [ ] 2. `src/sessions.ts`: per-company context with idle close; navigate, screenshot, input, read text; tests against a real Chromium.
-- [ ] 3. `src/manifest.ts`, `src/worker.ts`: data, actions and agent tools; tests with the SDK test harness.
-- [ ] 4. `src/ui/index.tsx`: page and sidebar entry.
-- [ ] 5. Register as a default bundled plugin; verify in the running app with a browser.
+- [x] 1. `src/net-guard.ts`: `isPublicAddress(ip)`, `startGuardProxy(lookup?)`; tests for each address class, redirect host and CONNECT.
+- [x] 2. `src/sessions.ts`: per-company context with idle close; navigate, screenshot, input, read text; tests against a real Chromium.
+- [x] 3. `src/manifest.ts`, `src/worker.ts`: data, actions and agent tools; tests with the SDK test harness.
+- [x] 4. `src/ui/index.tsx`: page and sidebar entry.
+- [x] 5. Register as a default bundled plugin; verify in the running app with a browser.

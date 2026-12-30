@@ -25,6 +25,8 @@ export function BrowserPage(_: PluginPageProps) {
   const [frame, setFrame] = useState<Frame | null>(null);
   const [address, setAddress] = useState("");
   const [error, setError] = useState("");
+  // A failed action stays on screen until the next one; frame refreshes do not clear it.
+  const [actionError, setActionError] = useState("");
   const editing = useRef(false);
   const busy = useRef(false);
 
@@ -35,7 +37,7 @@ export function BrowserPage(_: PluginPageProps) {
       const next = (await screenshot({})) as Frame;
       setFrame(next);
       setError("");
-      if (!editing.current) setAddress(next.url === "about:blank" ? "" : next.url);
+      if (!editing.current && !next.url.startsWith("chrome-error:")) setAddress(next.url === "about:blank" ? "" : next.url);
     } catch (failure) {
       setError((failure as { message?: string }).message ?? "The browser is unavailable");
     } finally {
@@ -50,12 +52,13 @@ export function BrowserPage(_: PluginPageProps) {
   }, [refresh]);
 
   const run = async (action: () => Promise<unknown>) => {
+    setActionError("");
     try {
       await action();
-      await refresh();
     } catch (failure) {
-      setError((failure as { message?: string }).message ?? "The browser failed");
+      setActionError((failure as { message?: string }).message?.split("\n")[0] ?? "The browser failed");
     }
+    await refresh();
   };
 
   const click = (event: MouseEvent<HTMLImageElement>) => {
@@ -92,7 +95,7 @@ export function BrowserPage(_: PluginPageProps) {
           onChange={(event) => setAddress(event.target.value)} />
         <button type="submit" style={control}>Go</button>
       </form>
-      {error ? <p role="alert" style={{ color: "var(--destructive)", margin: 0 }}>{error}</p> : null}
+      {actionError || error ? <p role="alert" style={{ color: "var(--destructive)", margin: 0 }}>{actionError || error}</p> : null}
       <div tabIndex={0} onKeyDown={keyDown} aria-label="Browser view. Click to control it, then type."
         style={{ border: "1px solid var(--border)", borderRadius: "var(--radius)", overflow: "hidden" }}
         onWheel={(event) => void run(() => input({ type: "scroll", deltaY: event.deltaY }))}>

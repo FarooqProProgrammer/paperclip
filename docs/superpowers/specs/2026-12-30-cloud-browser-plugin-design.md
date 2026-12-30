@@ -28,8 +28,9 @@ provider removal.
   multicast and metadata addresses, then connects to the address it checked.
   WebRTC cannot bypass the proxy.
 - Only `http` and `https` addresses can be opened.
-- Chromium comes from the server: `PAPERCLIP_CLOUD_BROWSER_EXECUTABLE`, else
-  Playwright's installed browser. When there is none, the page says so.
+- Chromium comes from the server: Playwright's installed browser, else a system
+  browser at a fixed path. No setting can point at another program. When there
+  is none, the page says so.
 
 ## Non-goals
 

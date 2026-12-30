@@ -50,13 +50,14 @@
 **Produces:** offered adapter types = `process`, `http`, `opencode_local`.
 Also `packages/plugins/plugin-llm-wiki/src/manifest.ts` (managed agent on `opencode_local`) and the
 Kubernetes sandbox egress list, which must admit the configured endpoint's host.
-- [ ] Failing test: adapter list equals those three; creating a `claude_local` agent is rejected.
-- [ ] Implement, update affected tests; run `pnpm verify`; commit.
+- [x] Failing test: adapter list equals those three; creating a `claude_local` agent is rejected.
+- [x] Implement, update affected tests; commit.
+- [ ] Run `pnpm verify`; admit the endpoint host in the Kubernetes egress list.
 
 ### Task 5: Migrate existing agents
 **Files:** new migration in `packages/db/src/migrations/` (via drizzle custom migration) + test.
-- [ ] Failing test: an agent on a removed type becomes `opencode_local`, status `paused` with a reason, model and provider credentials cleared, tasks untouched; `terminated` agents stay terminated; `process`/`http`/`opencode_local` unchanged.
-- [ ] Implement; run tests; commit.
+- [x] Failing test: an agent on a removed type becomes `opencode_local`, status `paused` with a reason, model and provider credentials cleared, tasks untouched; `terminated` agents stay terminated; `process`/`http`/`opencode_local` unchanged.
+- [x] Implement; run tests; commit.
 
 ### Task 6: Delete dead provider code
 **Files:** `packages/adapters/*` except `opencode-local`; `packages/paperclip-runner`; provider login, subscription, quota, billing-import and image-generation code; docs.
