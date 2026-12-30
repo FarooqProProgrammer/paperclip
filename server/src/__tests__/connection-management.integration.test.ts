@@ -29,6 +29,9 @@ import { PaperclipRunnerToolAuthority } from "../services/native-runtime/papercl
 import type { AuthorizationActor } from "../services/authorization.js";
 import type { ConnectionManagementResource } from "../services/connection-management-policy.js";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 vi.mock("../services/agent-lifecycle-driver.js", () => ({
   createLifecycleDriver: () => ({ requiredPluginIds: async () => [], runPlugin: async () => "complete", runHost: async () => "complete" }),
 }));
