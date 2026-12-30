@@ -54,7 +54,8 @@ describe("adapter metadata", () => {
         value: "acpx_local",
         label: "acpx_local",
         comingSoon: true,
-        hidden: false,
+        // Removed providers are hidden until the server lists a replacement.
+        hidden: true,
         experimental: false,
       },
     ]);

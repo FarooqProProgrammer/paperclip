@@ -735,7 +735,7 @@ describe("AgentConfigForm environment selector", () => {
     { harness: "claude_local", label: "Claude", profile: { provider: "acpx", acpxAgent: "claude" } },
     { harness: "pi_local", label: "Pi", profile: { provider: "acpx", acpxAgent: "pi" } },
     { harness: "codex_local", label: "Codex", profile: { provider: "codex" } },
-    { harness: "opencode_local", label: "OpenCode", profile: { provider: "opencode" } },
+    { harness: "opencode_local", label: "OpenAI Compatible", profile: { provider: "opencode" } },
   ])("uses only Harness to choose $label for new and saved native agents", async ({ harness, label, profile }) => {
     mockAdaptersApi.list.mockResolvedValue([{ type: harness, supportedRunners: ["paperclip", "legacy"], defaultRunner: "paperclip" }]);
     const created = await renderCreateForm([], { adapterType: harness, runner: "auto" });
@@ -1095,7 +1095,7 @@ describe("AgentConfigForm environment selector", () => {
     const result = await renderForm([], { adapterType: "paperclip_runner", adapterConfig }, { showAdapterTypeField: true });
     roots.push(result.root);
     if (adapterConfig.provider === "opencode" || adapterConfig.acpxAgent === "pi") {
-      expect(result.container.querySelector('[aria-label="Harness"]')?.textContent).toContain(adapterConfig.provider === "opencode" ? "OpenCode" : "Pi");
+      expect(result.container.querySelector('[aria-label="Harness"]')?.textContent).toContain(adapterConfig.provider === "opencode" ? "OpenAI Compatible" : "Pi");
       expect(result.container.querySelector('[aria-label="Runner"]')).toBeNull();
       expect(result.container.querySelector('[data-config-section="configuration"]')?.textContent).not.toContain("Advanced");
     }

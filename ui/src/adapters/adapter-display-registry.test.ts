@@ -42,7 +42,7 @@ describe("adapter display registry", () => {
     expect(getAdapterLabel("kimi_local")).toBe("Kimi Code");
     expect(getAdapterLabel("hermes_local")).toBe("Hermes");
     expect(getAdapterLabel("hermes_gateway")).toBe("Hermes Gateway");
-    expect(getAdapterLabel("opencode_local")).toBe("OpenCode");
+    expect(getAdapterLabel("opencode_local")).toBe("OpenAI Compatible");
     expect(getAdapterLabel("pi_local")).toBe("Pi");
     expect(agentDisplayAdapterType({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "pi" } })).toBe("pi_local");
 
@@ -56,7 +56,7 @@ describe("adapter display registry", () => {
       kimi_local: "Kimi Code",
       hermes_local: "Hermes",
       hermes_gateway: "Hermes Gateway",
-      opencode_local: "OpenCode",
+      opencode_local: "OpenAI Compatible",
       pi_local: "Pi",
     });
   });
