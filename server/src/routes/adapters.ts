@@ -13,6 +13,7 @@
  * @module server/routes/adapters
  */
 
+import { isRetiredAdapterType } from "@paperclipai/shared";
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -26,6 +27,7 @@ import {
   listServerAdapters,
   findServerAdapter,
   findActiveServerAdapter,
+  hasActiveAdapterOverride,
   registerServerAdapter,
   resolveExternalAdapterRegistration,
   unregisterServerAdapter,
@@ -296,7 +298,9 @@ export function adapterRoutes(options: {
     }
     await waitForExternalAdapters();
 
-    const registeredAdapters = listServerAdapters();
+    // Removed providers are not listed unless an external plugin replaces one.
+    const registeredAdapters = listServerAdapters()
+      .filter((adapter) => !isRetiredAdapterType(adapter.type) || hasActiveAdapterOverride(adapter.type));
     const externalRecords = new Map(
       listAdapterPlugins().map((r) => [r.type, r]),
     );

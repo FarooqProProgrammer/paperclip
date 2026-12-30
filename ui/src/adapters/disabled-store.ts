@@ -12,7 +12,21 @@
  *   import { isAdapterTypeHidden } from "@/adapters/disabled-store";
  */
 
-let disabledTypes = new Set<string>();
+import { RETIRED_ADAPTER_TYPES } from "@paperclipai/shared";
+
+let disabledTypes = hiddenAdapterTypes(undefined);
+
+/**
+ * Types to hide: those the server disabled, plus removed providers the server
+ * no longer lists (it still lists one that an external plugin replaces).
+ */
+export function hiddenAdapterTypes(adapters: ReadonlyArray<{ type: string; disabled: boolean }> | undefined): Set<string> {
+  const listed = new Set(adapters?.map((a) => a.type));
+  return new Set([
+    ...RETIRED_ADAPTER_TYPES.filter((type) => !listed.has(type)),
+    ...(adapters ?? []).filter((a) => a.disabled).map((a) => a.type),
+  ]);
+}
 
 /** Check if an adapter type is hidden from menus (sync read). */
 export function isAdapterTypeHidden(type: string): boolean {
@@ -28,6 +42,6 @@ export function getHiddenAdapterTypes(): Set<string> {
  * Hydrate the store from a server response.
  * Called by components that fetch the adapters list.
  */
-export function setDisabledAdapterTypes(types: string[]): void {
+export function setDisabledAdapterTypes(types: Iterable<string>): void {
   disabledTypes = new Set(types);
 }

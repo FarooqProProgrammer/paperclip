@@ -12,6 +12,12 @@ export * from "./responsibility-status-reports.js";
 export { composioAppSetupSchema, composioAppsRefreshSchema, composioAppsSyncSchema, composioAppAccountSchema, type ComposioAppSetupInput, type ComposioAppSetupResult, type ComposioAppAccountInput, type ComposioAppAccount, type ComposioAppSnapshot, type ComposioAppSyncState, type ComposioAppsResponse } from "./composio-app-setup.js";
 export { agentAdapterTypeSchema, optionalAgentAdapterTypeSchema } from "./adapter-type.js";
 export {
+  OPENAI_COMPATIBLE_ADAPTER_TYPE,
+  OPENAI_COMPATIBLE_ADAPTER_LABEL,
+  RETIRED_ADAPTER_TYPES,
+  isRetiredAdapterType,
+} from "./adapter-retirement.js";
+export {
   RUNNER_GOAL_MAX_OBJECTIVE_CHARS,
   runnerGoalAvailabilitySchema,
   runnerGoalCapabilityActionSchema,

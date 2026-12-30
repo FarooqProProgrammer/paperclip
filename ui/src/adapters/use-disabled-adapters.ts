@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { adaptersApi } from "@/api/adapters";
-import { setDisabledAdapterTypes } from "@/adapters/disabled-store";
+import { hiddenAdapterTypes, setDisabledAdapterTypes } from "@/adapters/disabled-store";
 import { syncExternalAdapters } from "@/adapters/registry";
 import { queryKeys } from "@/lib/queryKeys";
 
@@ -44,15 +44,10 @@ export function useDisabledAdaptersSync(options: { enabled?: boolean } = {}): Se
   // Sync the disabled set to the global store for non-React code
   useEffect(() => {
     if (!adapters) return;
-    setDisabledAdapterTypes(
-      adapters.filter((a) => a.disabled).map((a) => a.type),
-    );
+    setDisabledAdapterTypes(hiddenAdapterTypes(adapters));
   }, [adapters]);
 
-  return useMemo(
-    () => new Set(adapters?.filter((a) => a.disabled).map((a) => a.type) ?? []),
-    [adapters],
-  );
+  return useMemo(() => hiddenAdapterTypes(adapters), [adapters]);
 }
 
 /**

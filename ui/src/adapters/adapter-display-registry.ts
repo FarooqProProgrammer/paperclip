@@ -118,8 +118,8 @@ const adapterDisplayMap: Record<string, AdapterDisplayInfo> = {
     icon: Bot,
   },
   opencode_local: {
-    label: "OpenCode",
-    description: "OpenCode multi-provider harness",
+    label: "OpenAI Compatible",
+    description: "Any OpenAI-compatible endpoint",
     icon: OpenCodeLogoIcon,
   },
   pi_local: {

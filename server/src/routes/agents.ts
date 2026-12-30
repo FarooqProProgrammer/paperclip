@@ -176,8 +176,10 @@ import {
   projectCodexWorkspaceDiffsFromTrace,
   type WorkspaceDiffReprojectionSkipReason,
 } from "../services/provider-trace-workspace-diff-reprojection.js";
+import { isRetiredAdapterType, OPENAI_COMPATIBLE_ADAPTER_TYPE } from "@paperclipai/shared";
 import {
   detectAdapterModel,
+  hasActiveAdapterOverride,
   findActiveServerAdapter,
   findServerAdapter,
   listServerAdapters,
@@ -1890,6 +1892,13 @@ export function agentRoutes(
    */
   async function assertSelectableAdapterType(type: string | null | undefined, config?: unknown, companyId?: string): Promise<string> {
     const adapterType = assertKnownAdapterType(type);
+    // An external adapter plugin that replaces a retired built-in stays usable.
+    if (isRetiredAdapterType(adapterType) && !hasActiveAdapterOverride(adapterType)) {
+      throw unprocessable(
+        `Adapter "${adapterType}" was removed. Use an OpenAI Compatible connection (adapter "${OPENAI_COMPATIBLE_ADAPTER_TYPE}").`,
+        { code: "adapter_type_retired" },
+      );
+    }
     if (adapterType === "paperclip_runner") {
       const experimental = await instanceSettings.getExperimental();
       const selected = asRecord(config);
