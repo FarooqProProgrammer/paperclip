@@ -177,3 +177,53 @@ describe("ThemeContext", () => {
     });
   });
 });
+
+describe("ThemeContext color palette", () => {
+  let api: ReturnType<typeof useTheme> | null = null;
+
+  function Probe() {
+    api = useTheme();
+    return null;
+  }
+
+  function mount() {
+    const root = createRoot(document.createElement("div"));
+    act(() => {
+      root.render(
+        <ThemeProvider>
+          <Probe />
+        </ThemeProvider>,
+      );
+    });
+    return root;
+  }
+
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.documentElement.removeAttribute("data-palette");
+    installMatchMedia(false);
+    api = null;
+  });
+
+  it("uses the neutral palette by default", () => {
+    mount();
+    expect(api?.palette).toBe("neutral");
+    expect(document.documentElement.hasAttribute("data-palette")).toBe(false);
+  });
+
+  it("applies and remembers a chosen palette", () => {
+    mount();
+    act(() => api?.setPalette("ocean"));
+    expect(document.documentElement.getAttribute("data-palette")).toBe("ocean");
+    expect(window.localStorage.getItem("paperclip.palette")).toBe("ocean");
+    act(() => api?.setPalette("neutral"));
+    expect(document.documentElement.hasAttribute("data-palette")).toBe(false);
+  });
+
+  it("falls back to neutral when the stored palette is unknown", () => {
+    window.localStorage.setItem("paperclip.palette", "no-such-palette");
+    mount();
+    expect(api?.palette).toBe("neutral");
+    expect(document.documentElement.hasAttribute("data-palette")).toBe(false);
+  });
+});

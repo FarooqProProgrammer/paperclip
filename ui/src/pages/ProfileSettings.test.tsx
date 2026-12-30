@@ -11,6 +11,7 @@ import { queryKeys } from "../lib/queryKeys";
 import { markCachedSession } from "../lib/cached-session";
 import { startPersistedQueryCache } from "../lib/persisted-query-cache";
 import { ProfileSettings } from "./ProfileSettings";
+import { ThemeProvider } from "../context/ThemeContext";
 
 const mockAuthApi = vi.hoisted(() => ({
   getSession: vi.fn(),
@@ -103,7 +104,7 @@ describe("ProfileSettings", () => {
       session: { id: "session-1", userId: "user-1" },
       user: { id: "user-1", name: "Alex Chen", email: "alex@example.com", image: null },
     });
-    const html = renderToStaticMarkup(<QueryClientProvider client={queryClient}><ProfileSettings /></QueryClientProvider>);
+    const html = renderToStaticMarkup(<QueryClientProvider client={queryClient}><ThemeProvider><ProfileSettings /></ThemeProvider></QueryClientProvider>);
     const field = new DOMParser().parseFromString(html, "text/html").getElementById("profile-name") as HTMLInputElement | null;
     expect(field?.getAttribute("value")).toBe("Alex Chen");
   });
@@ -112,7 +113,7 @@ describe("ProfileSettings", () => {
     const root = createRoot(container);
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     await act(async () => {
-      root.render(<QueryClientProvider client={queryClient}><ProfileSettings /></QueryClientProvider>);
+      root.render(<QueryClientProvider client={queryClient}><ThemeProvider><ProfileSettings /></ThemeProvider></QueryClientProvider>);
     });
     await flushReact();
     expect(container.textContent).toContain("Jane Example");
@@ -130,7 +131,7 @@ describe("ProfileSettings", () => {
     await act(async () => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <ProfileSettings />
+          <ThemeProvider><ProfileSettings /></ThemeProvider>
         </QueryClientProvider>,
       );
     });
@@ -185,7 +186,7 @@ describe("ProfileSettings", () => {
     await act(async () => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <ProfileSettings />
+          <ThemeProvider><ProfileSettings /></ThemeProvider>
         </QueryClientProvider>,
       );
     });
@@ -227,7 +228,7 @@ describe("ProfileSettings", () => {
     await act(async () => {
       root.render(
         <QueryClientProvider client={queryClient}>
-          <ProfileSettings />
+          <ThemeProvider><ProfileSettings /></ThemeProvider>
         </QueryClientProvider>,
       );
     });

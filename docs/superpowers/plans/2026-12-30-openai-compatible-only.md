@@ -29,9 +29,9 @@
 ### Task 1: Color palettes
 **Files:** Create `ui/src/lib/palettes.ts`, `ui/src/palettes.css`; modify `ui/src/context/ThemeContext.tsx`, `ui/index.html`, `ui/src/main.tsx` or `index.css`, `ui/src/pages/ProfileSettings.tsx`; test `ui/src/context/ThemeContext.test.tsx`.
 **Produces:** `PALETTES: readonly {id,label}[]`; `useTheme().palette`, `setPalette(id)`; storage key `paperclip.palette`.
-- [ ] Failing tests: default palette is `neutral`; `setPalette("ocean")` sets `data-palette` and persists; a stored unknown value falls back to `neutral`.
-- [ ] Implement; run tests, token gates, and look at it in a browser in light and dark.
-- [ ] Commit.
+- [x] Failing tests: default palette is `neutral`; `setPalette("ocean")` sets `data-palette` and persists; a stored unknown value falls back to `neutral`.
+- [x] Implement; run tests, token gates, and look at it in a browser in light and dark.
+- [x] Commit.
 
 ### Task 2: Endpoint model discovery (server)
 **Files:** Create `server/src/services/openai-compatible-models.ts` + test; modify `server/src/routes/ai-connections.ts`, `server/src/routes/openapi.ts`, `ai-connections.ts` service.

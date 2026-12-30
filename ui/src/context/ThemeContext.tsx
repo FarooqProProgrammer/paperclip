@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { isPaletteId, type PaletteId } from "@/lib/palettes";
 
 type Theme = "light" | "dark";
 
@@ -14,9 +15,12 @@ interface ThemeContextValue {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  palette: PaletteId;
+  setPalette: (palette: PaletteId) => void;
 }
 
 const THEME_STORAGE_KEY = "paperclip.theme";
+const PALETTE_STORAGE_KEY = "paperclip.palette";
 const DARK_THEME_COLOR = "#18181b";
 const LIGHT_THEME_COLOR = "#ffffff";
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -48,12 +52,42 @@ function applyTheme(theme: Theme) {
   }
 }
 
+function readStoredPalette(): PaletteId {
+  try {
+    const stored = window.localStorage.getItem(PALETTE_STORAGE_KEY);
+    return isPaletteId(stored) ? stored : "neutral";
+  } catch {
+    return "neutral";
+  }
+}
+
+function applyPalette(palette: PaletteId) {
+  const root = document.documentElement;
+  if (palette === "neutral") root.removeAttribute("data-palette");
+  else root.setAttribute("data-palette", palette);
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => resolveThemeFromDocument());
   // Track whether the user has explicitly chosen a theme. If false, the
   // theme is being derived from the OS `prefers-color-scheme` and should
   // follow OS-level changes mid-session without being persisted.
   const [hasExplicitChoice, setHasExplicitChoice] = useState<boolean>(() => hasStoredTheme());
+
+  const [palette, setPaletteState] = useState<PaletteId>(readStoredPalette);
+
+  const setPalette = useCallback((next: PaletteId) => {
+    setPaletteState(next);
+    try {
+      window.localStorage.setItem(PALETTE_STORAGE_KEY, next);
+    } catch {
+      // Ignore local storage write failures in restricted environments.
+    }
+  }, []);
+
+  useEffect(() => {
+    applyPalette(palette);
+  }, [palette]);
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setHasExplicitChoice(true);
@@ -93,8 +127,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       theme,
       setTheme,
       toggleTheme,
+      palette,
+      setPalette,
     }),
-    [theme, setTheme, toggleTheme],
+    [theme, setTheme, toggleTheme, palette, setPalette],
   );
 
   return (

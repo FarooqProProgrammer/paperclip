@@ -24,6 +24,12 @@ Existing tiers already in index.css (~80+ tokens) — extraction maps to these o
 2. **Brand tier** — agent gradients `--agent-1a/1b..10a/10b` (fixed hex) and status hues `--status-task-*` / `--status-agent-*` (WCAG-tuned; see inline comments).
 3. **Domain tier** — match-chip tokens `--chip-match-*`, annotation highlights `--paperclip-doc-annotation-highlight-*`, plus motion/typography tokens.
 
+Color palettes: `ui/src/palettes.css` (imported by index.css) re-derives the
+surface and chart tokens from one hue per `data-palette` value. A scope that
+redeclares those tokens (such as `.coordinator-workspace`) must be listed in
+palettes.css too. A new palette needs a hue there, an entry in
+`ui/src/lib/palettes.ts`, and its id in the startup script in `ui/index.html`.
+
 ## Principles
 
 1. **One way to say each thing.** One component per job. One Button, one Card, one Badge, one Table, one EmptyState. Variants are props, not new components. Before creating a component, prove no existing one covers the job.

@@ -20,6 +20,12 @@
       (() => {
         const key = "paperclip.theme";
         const darkThemeColor = "#18181b";
+        try {
+          const palette = window.localStorage.getItem("paperclip.palette");
+          if (/^(ocean|forest|violet|ember)$/.test(palette || "")) {
+            document.documentElement.setAttribute("data-palette", palette);
+          }
+        } catch {}
         const lightThemeColor = "#ffffff";
         try {
           const stored = window.localStorage.getItem(key);

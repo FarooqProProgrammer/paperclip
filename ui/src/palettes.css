@@ -1,0 +1,82 @@
+/*
+ * Color palettes. Each palette is one hue; the shared blocks below derive the
+ * semantic tokens from it for light and dark. Status, chip and agent colors
+ * carry meaning and are deliberately left alone. The .coordinator-workspace
+ * shell redeclares surface tokens, so each block covers it too. Without data-palette the
+ * neutral tokens in index.css apply.
+ */
+:root[data-palette="ocean"] { --palette-hue: 240; }
+:root[data-palette="forest"] { --palette-hue: 155; }
+:root[data-palette="violet"] { --palette-hue: 300; }
+:root[data-palette="ember"] { --palette-hue: 45; }
+
+:root[data-palette],
+:root[data-palette] .coordinator-workspace {
+  --background: oklch(0.99 0.004 var(--palette-hue));
+  --card: oklch(0.995 0.003 var(--palette-hue));
+  --popover: oklch(0.995 0.003 var(--palette-hue));
+  --foreground: oklch(0.18 0.02 var(--palette-hue));
+  --card-foreground: oklch(0.18 0.02 var(--palette-hue));
+  --popover-foreground: oklch(0.18 0.02 var(--palette-hue));
+  --primary: oklch(0.45 0.13 var(--palette-hue));
+  --primary-foreground: oklch(0.985 0.005 var(--palette-hue));
+  --secondary: oklch(0.955 0.018 var(--palette-hue));
+  --secondary-foreground: oklch(0.24 0.05 var(--palette-hue));
+  --muted: oklch(0.96 0.014 var(--palette-hue));
+  --muted-foreground: oklch(0.5 0.035 var(--palette-hue));
+  --accent: oklch(0.945 0.028 var(--palette-hue));
+  --accent-foreground: oklch(0.26 0.07 var(--palette-hue));
+  --border: oklch(0.9 0.02 var(--palette-hue));
+  --input: oklch(0.9 0.02 var(--palette-hue));
+  --ring: oklch(0.62 0.11 var(--palette-hue));
+  --sidebar: oklch(0.975 0.012 var(--palette-hue));
+  --sidebar-foreground: oklch(0.18 0.02 var(--palette-hue));
+  --sidebar-primary: oklch(0.45 0.13 var(--palette-hue));
+  --sidebar-primary-foreground: oklch(0.985 0.005 var(--palette-hue));
+  --sidebar-accent: oklch(0.89 0.045 var(--palette-hue));
+  --sidebar-accent-foreground: oklch(0.24 0.07 var(--palette-hue));
+  --sidebar-border: oklch(0.9 0.02 var(--palette-hue));
+  --sidebar-ring: oklch(0.62 0.11 var(--palette-hue));
+  --chart-1: oklch(0.83 0.08 var(--palette-hue));
+  --chart-2: oklch(0.65 0.13 var(--palette-hue));
+  --chart-3: oklch(0.52 0.13 var(--palette-hue));
+  --chart-4: oklch(0.42 0.11 var(--palette-hue));
+  --chart-5: oklch(0.32 0.08 var(--palette-hue));
+}
+
+.dark[data-palette],
+.dark[data-palette] .coordinator-workspace {
+  --background: oklch(0.205 0.022 var(--palette-hue));
+  --background-alt: oklch(0.15 0.02 var(--palette-hue));
+  --card: oklch(0.205 0.022 var(--palette-hue));
+  --popover: oklch(0.22 0.025 var(--palette-hue));
+  --foreground: oklch(0.975 0.006 var(--palette-hue));
+  --card-foreground: oklch(0.975 0.006 var(--palette-hue));
+  --popover-foreground: oklch(0.975 0.006 var(--palette-hue));
+  --primary: oklch(0.8 0.11 var(--palette-hue));
+  --primary-foreground: oklch(0.2 0.04 var(--palette-hue));
+  --secondary: oklch(0.275 0.032 var(--palette-hue));
+  --secondary-foreground: oklch(0.975 0.006 var(--palette-hue));
+  --muted: oklch(0.27 0.028 var(--palette-hue));
+  --muted-highlight: oklch(0.32 0.035 var(--palette-hue));
+  --muted-foreground: oklch(0.73 0.03 var(--palette-hue));
+  --accent: oklch(0.29 0.045 var(--palette-hue));
+  --accent-foreground: oklch(0.975 0.006 var(--palette-hue));
+  --bubble-agent: oklch(0.185 0.02 var(--palette-hue));
+  --border: oklch(0.8 0.05 var(--palette-hue) / 16%);
+  --input: oklch(0.8 0.05 var(--palette-hue) / 22%);
+  --ring: oklch(0.62 0.1 var(--palette-hue));
+  --sidebar: oklch(0.19 0.026 var(--palette-hue));
+  --sidebar-foreground: oklch(0.975 0.006 var(--palette-hue));
+  --sidebar-primary: oklch(0.6 0.16 var(--palette-hue));
+  --sidebar-primary-foreground: oklch(0.985 0.005 var(--palette-hue));
+  --sidebar-accent: oklch(0.33 0.055 var(--palette-hue));
+  --sidebar-accent-foreground: oklch(0.975 0.006 var(--palette-hue));
+  --sidebar-border: oklch(0.8 0.05 var(--palette-hue) / 16%);
+  --sidebar-ring: oklch(0.62 0.1 var(--palette-hue));
+  --chart-1: oklch(0.86 0.08 var(--palette-hue));
+  --chart-2: oklch(0.72 0.12 var(--palette-hue));
+  --chart-3: oklch(0.6 0.13 var(--palette-hue));
+  --chart-4: oklch(0.5 0.11 var(--palette-hue));
+  --chart-5: oklch(0.4 0.08 var(--palette-hue));
+}
