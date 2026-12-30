@@ -3,6 +3,9 @@ import { readFile } from "node:fs/promises";
 import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 const runnerTarget = vi.hoisted(() => ({ driver: "local", platform: "linux", architecture: "x64" }));
 vi.mock("../services/agent-runner-selection.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../services/agent-runner-selection.js")>();

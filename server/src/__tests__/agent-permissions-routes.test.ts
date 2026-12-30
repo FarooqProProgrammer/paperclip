@@ -5,6 +5,9 @@ import { DEFAULT_OPENCODE_LOCAL_MODEL } from "@paperclipai/adapter-opencode-loca
 import { LOW_TRUST_REVIEW_PRESET } from "@paperclipai/shared";
 import { hoistModuleGraph } from "./helpers/hoist-module-graph.js";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 vi.mock("acpx/runtime", () => ({
   createAcpRuntime: vi.fn(),
   createAgentRegistry: vi.fn(),

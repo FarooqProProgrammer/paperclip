@@ -26,6 +26,9 @@ import { waitForPendingRunFailureReports } from "../services/run-failure-report.
 import { accessService } from "../services/access.js";
 import { configureAgentLifecycle } from "../services/agent-lifecycle.js";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 const captureRunFailure = vi.hoisted(() => vi.fn());
 vi.mock("../sentry.js", async (importOriginal) => ({
   ...await importOriginal<typeof import("../sentry.js")>(),

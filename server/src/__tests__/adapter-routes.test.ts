@@ -6,6 +6,9 @@ import { vi } from "vitest";
 import type { ServerAdapterModule } from "../adapters/index.js";
 import type { RunnerTarget } from "../services/agent-runner-selection.js";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 const mockAdapterPluginStore = vi.hoisted(() => ({
   listAdapterPlugins: vi.fn(),
   addAdapterPlugin: vi.fn(),

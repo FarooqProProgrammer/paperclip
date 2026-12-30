@@ -33,6 +33,9 @@ import { agentInstructionRevisionService } from "../services/agent-instruction-r
 import { agentInstructionsService } from "../services/agent-instructions.js";
 import { pluginRegistryService } from "../services/plugin-registry.js";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 const embeddedPostgresSupport = await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 

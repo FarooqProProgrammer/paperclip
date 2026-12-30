@@ -49,6 +49,14 @@ import {
 import { readBuiltInAgentMarker, withBuiltInAgentMarker } from "../lib/built-in-agent-metadata.ts";
 import { issueThreadInteractionService } from "../services/issue-thread-interactions.ts";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+// Tests of the OpenAI Compatible defaults switch it back on.
+const retirement = vi.hoisted(() => ({ enforced: false }));
+vi.mock("../services/adapter-retirement.js", async () => {
+  const { isRetiredAdapterType } = await import("@paperclipai/shared");
+  return { isAdapterRetired: (type: string) => retirement.enforced && isRetiredAdapterType(type) };
+});
+
 const embeddedPostgresSupport = await getEmbeddedPostgresTestSupport();
 const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : describe.skip;
 
@@ -168,6 +176,7 @@ describeEmbeddedPostgres("built-in agents", () => {
   });
 
   afterEach(async () => {
+    retirement.enforced = false;
     runnerSelectionSpy?.mockRestore();
     await lifecycleWorker.sweep();
     await db.delete(routineTriggers);
@@ -220,8 +229,8 @@ describeEmbeddedPostgres("built-in agents", () => {
     expect(definitions.map((definition) => definition.key).sort()).toEqual(["briefs", "learning", "reflection-coach", "summarizer"]);
     const summarizer = definitions.find((definition) => definition.key === "summarizer");
     expect(summarizer).toMatchObject({
-      defaultAdapterType: "claude_local",
-      defaultAdapterConfig: { model: "claude-haiku-4-5" },
+      defaultAdapterType: "opencode_local",
+      defaultAdapterConfig: {},
     });
     expect(summarizer?.defaultRuntimeConfig).toBeUndefined();
     expect(() => validateBuiltInAgentDefinitions([
@@ -1390,7 +1399,8 @@ describeEmbeddedPostgres("built-in agents", () => {
     expect(grantKeys).not.toContain("skills:create");
   });
 
-  it("materializes the Summarizer bundle paused on Claude Haiku with a disabled routine", async () => {
+  it("materializes the Summarizer bundle paused on OpenAI Compatible with a disabled routine", async () => {
+    retirement.enforced = true;
     const companyId = await seedCompany();
     const root = await createAgentLifecycle(db).requestHire(companyId, {
       name: "CEO",
@@ -1411,8 +1421,8 @@ describeEmbeddedPostgres("built-in agents", () => {
       icon: "sparkles",
       role: "general",
       reportsTo: root.id,
-      adapterType: "paperclip_runner",
-      adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-haiku-4-5" },
+      adapterType: "opencode_local",
+      adapterConfig: {},
       budgetMonthlyCents: 0,
     });
     expect(state.status).toBe("paused");
@@ -1459,6 +1469,7 @@ describeEmbeddedPostgres("built-in agents", () => {
   });
 
   it("keeps the Summarizer not-configured until an adapter model is set", async () => {
+    retirement.enforced = true;
     const companyId = await seedCompany();
 
     await expect(builtInAgentService(db).requireBuiltInAgent(companyId, "summarizer")).rejects.toMatchObject({
@@ -1478,6 +1489,7 @@ describeEmbeddedPostgres("built-in agents", () => {
   });
 
   it("restores Summarizer instruction drift on reset", async () => {
+    retirement.enforced = true;
     const companyId = await seedCompany();
     const builtIns = builtInAgentService(db);
     const created = await builtIns.ensure(companyId, "summarizer");

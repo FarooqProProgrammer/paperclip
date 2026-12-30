@@ -13,7 +13,6 @@
  * @module server/routes/adapters
  */
 
-import { isRetiredAdapterType } from "@paperclipai/shared";
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -22,12 +21,12 @@ import { promisify } from "node:util";
 import { Router } from "express";
 import { companies, type Db } from "@paperclipai/db";
 import { adapterSettingsService } from "../services/adapter-settings.js";
+import { isAdapterRetired } from "../services/adapter-retirement.js";
 import { logActivity, publishActivity, type ActivityPublication } from "../services/activity-log.js";
 import {
   listServerAdapters,
   findServerAdapter,
   findActiveServerAdapter,
-  hasActiveAdapterOverride,
   registerServerAdapter,
   resolveExternalAdapterRegistration,
   unregisterServerAdapter,
@@ -300,7 +299,7 @@ export function adapterRoutes(options: {
 
     // Removed providers are not listed unless an external plugin replaces one.
     const registeredAdapters = listServerAdapters()
-      .filter((adapter) => !isRetiredAdapterType(adapter.type) || hasActiveAdapterOverride(adapter.type));
+      .filter((adapter) => !isAdapterRetired(adapter.type));
     const externalRecords = new Map(
       listAdapterPlugins().map((r) => [r.type, r]),
     );
