@@ -25,6 +25,13 @@ without vendor accounts or vendor logins, with a model picked per agent.
 - No new agent engine of our own.
 - The generic `process` and `http` adapters stay; they are not AI providers.
 
+## Plugins
+
+Every bundled plugin keeps building, installing and passing its tests. The
+plugin SDK's public types are not removed, and external adapter plugins stay
+supported. Bundled plugins that ask for a removed provider (LLM Wiki's managed
+agent) ask for OpenAI Compatible instead.
+
 ## Removed
 
 Claude, Codex, Cursor (local and cloud), Gemini, Grok, Hermes (local and

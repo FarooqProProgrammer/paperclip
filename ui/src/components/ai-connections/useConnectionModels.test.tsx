@@ -8,7 +8,7 @@ import { aiConnectionsApi } from "@/api/ai-connections";
 import { agentsApi } from "@/api/agents";
 import { useConnectionModels } from "./useConnectionModels";
 
-vi.mock("@/api/ai-connections", () => ({ aiConnectionsApi: { list: vi.fn() } }));
+vi.mock("@/api/ai-connections", () => ({ aiConnectionsApi: { list: vi.fn(), models: vi.fn() } }));
 vi.mock("@/api/agents", () => ({ agentsApi: { adapterModels: vi.fn() } }));
 
 const binding: AiConnectionBinding = { provider: "openrouter", method: "api_key", mode: "shared", connectionId: "router", grantId: "grant" };
@@ -29,6 +29,7 @@ let render: (value: AiConnectionBinding | undefined) => Promise<void>;
 
 beforeEach(() => {
   vi.mocked(agentsApi.adapterModels).mockResolvedValue(catalog);
+  vi.mocked(aiConnectionsApi.models).mockResolvedValue([{ id: "private-model", label: "private-model" }]);
   vi.mocked(aiConnectionsApi.list).mockResolvedValue({ currentUserId: "you", connections: [account], canManageConnections: true });
 });
 afterEach(async () => {
@@ -74,9 +75,18 @@ it("does not reuse public OpenRouter models after switching to a custom gateway"
   await mount([account, gateway]);
   await vi.waitFor(() => expect(result?.models).toEqual(catalog));
   await render({ provider: "openai", method: "api_key", mode: "shared", connectionId: gateway.id, grantId: gateway.grantId });
-  expect(result?.models).toEqual([]);
-  expect(result?.resolveModel("private-model")).toBe("paperclip/private-model");
-  expect(result?.refreshModels).toBeUndefined();
+  await vi.waitFor(() => expect(result?.models).toEqual([{ id: "paperclip/private-model", label: "private-model" }]));
+  expect(aiConnectionsApi.models).toHaveBeenCalledWith("company", "gateway", "gateway-grant");
+  expect(result?.resolveModel("typed-model")).toBe("paperclip/typed-model");
+  await act(async () => { await result?.refreshModels?.(); });
+  expect(aiConnectionsApi.models).toHaveBeenCalledTimes(2);
+});
+
+it("keeps a saved model list for an endpoint instead of asking it", async () => {
+  const gateway: AiManagedConnectionSummary = { ...account, provider: "openai", routing: { kind: "gateway", protocol: "chat", auth: "bearer", baseUrl: "https://example.com/v1", models: [{ id: "approved" }] } };
+  await mount([gateway], "opencode_local", { provider: "openai", method: "api_key", mode: "shared", connectionId: "router", grantId: "grant" });
+  expect(result?.models).toEqual([{ id: "paperclip/approved", label: "approved" }]);
+  expect(aiConnectionsApi.models).not.toHaveBeenCalled();
 });
 
 it("leaves native model discovery alone", async () => {

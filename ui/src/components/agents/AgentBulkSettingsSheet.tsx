@@ -52,6 +52,9 @@ export function AgentBulkSettingsSheet({ companyId, agents, totalSelected, onClo
         let models: AdapterModel[];
         if (routing?.models.length) {
           models = routing.models.map(m => ({ id: aiRoutingModel(routing, harness, m.id), label: m.label ?? m.id }));
+        } else if (connection && routing && (routing.kind === "gateway" || routing.kind === "local") && routing.protocol === "chat") {
+          models = (await aiConnectionsApi.models(companyId, connection.id, connection.grantId))
+            .map(m => ({ ...m, id: aiRoutingModel(routing, harness, m.id) }));
         } else if (nativeCatalog?.acpxAgent === "antigravity" && (connection?.method ?? effective?.method) === "api_key") {
           // Native discovery uses a saved subscription. API-key users retain
           // the existing unrestricted manual-model configuration path.

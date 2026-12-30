@@ -253,8 +253,9 @@ export function AiProviderSetup({
         disabled={Boolean(reconnect)}
       />
       <span className="block">
-        Use the provider’s model ID or your gateway’s alias. You can
-        also enter one on the agent.
+        Use the provider’s model ID or your gateway’s alias. Leave this empty
+        to load the list from a Chat Completions endpoint. You can also enter
+        one on the agent.
       </span>
     </label>
   );

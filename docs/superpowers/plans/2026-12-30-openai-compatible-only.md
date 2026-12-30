@@ -15,6 +15,7 @@
 - API keys never appear in config, logs, errors or responses.
 - Company-scoped access on every route; mutations activity-logged.
 - UI colors come only from tokens (DESIGN.md).
+- All bundled plugins keep building and passing tests; plugin SDK public types stay.
 
 ## Review Focus
 
@@ -36,17 +37,19 @@
 ### Task 2: Endpoint model discovery (server)
 **Files:** Create `server/src/services/openai-compatible-models.ts` + test; modify `server/src/routes/ai-connections.ts`, `server/src/routes/openapi.ts`, `ai-connections.ts` service.
 **Produces:** `listOpenAiCompatibleModels(input: {baseUrl: string; apiKey: string | null}, fetchImpl?): Promise<AdapterModel[]>`; `GET /companies/:companyId/ai-connections/:connectionId/models`.
-- [ ] Failing tests: reads `data[].id`, dedupes, sorts, caps at 200; sends bearer only when a key exists; `redirect: "error"`; non-OK and bad JSON raise 422 without the key in the message; route refuses inaccessible connections.
-- [ ] Implement; run tests; commit.
+- [x] Failing tests: reads `data[].id`, dedupes, sorts, caps at 200; sends bearer only when a key exists; `redirect: "error"`; non-OK and bad JSON raise 422 without the key in the message; route refuses inaccessible connections.
+- [x] Implement; run tests; commit.
 
 ### Task 3: Model picker uses discovery (UI)
 **Files:** `ui/src/api/ai-connections.ts`, `ui/src/components/ai-connections/useConnectionModels.ts`, connection setup form.
-- [ ] Failing test: a chat gateway connection's models come from the endpoint, with refresh; typed ID still allowed.
-- [ ] Implement; run tests; commit.
+- [x] Failing test: a chat gateway connection's models come from the endpoint, with refresh; typed ID still allowed.
+- [x] Implement; run tests; commit.
 
 ### Task 4: Offer only OpenAI Compatible
 **Files:** `packages/shared/src/constants.ts`, `ai-connections.ts`; `server/src/adapters/registry.ts`, `builtin-adapter-types.ts`; `ui/src/adapters/*registry*`; onboarding and hiring defaults.
 **Produces:** offered adapter types = `process`, `http`, `opencode_local`.
+Also `packages/plugins/plugin-llm-wiki/src/manifest.ts` (managed agent on `opencode_local`) and the
+Kubernetes sandbox egress list, which must admit the configured endpoint's host.
 - [ ] Failing test: adapter list equals those three; creating a `claude_local` agent is rejected.
 - [ ] Implement, update affected tests; run `pnpm verify`; commit.
 

@@ -26,29 +26,39 @@ export function useConnectionModelsState(
   // Reuse the existing public catalog and its query cache. It returns OpenCode IDs;
   // strip only that transport prefix for other harnesses (openrouter/auto is
   // itself a valid upstream model ID).
+  // An OpenAI-compatible endpoint lists its own models, unless a list was saved.
+  const fromEndpoint = Boolean(routing && (routing.kind === "gateway" || routing.kind === "local")
+    && routing.protocol === "chat" && !routing.models.length);
+  const discovering = discover || fromEndpoint;
   const catalog = useQuery({
-    queryKey: queryKeys.agents.adapterModels(companyId ?? "none", "opencode_local", null, "openrouter"),
-    queryFn: () => agentsApi.adapterModels(companyId!, "opencode_local", { provider: "openrouter" }),
-    enabled: Boolean(companyId && discover),
+    queryKey: fromEndpoint
+      ? ["ai-connection-models", companyId, connection?.id, connection?.grantId]
+      : queryKeys.agents.adapterModels(companyId ?? "none", "opencode_local", null, "openrouter"),
+    queryFn: () => fromEndpoint
+      ? aiConnectionsApi.models(companyId!, connection!.id, connection!.grantId)
+      : agentsApi.adapterModels(companyId!, "opencode_local", { provider: "openrouter" }),
+    enabled: Boolean(companyId && discovering),
     staleTime: 60_000,
   });
   const catalogView = useQueryView(catalog);
   const effectiveRouting: AiProviderRouting | undefined = routing ?? (openRouter
     ? { kind: "openrouter", protocol: "chat", auth: "bearer", models: [] }
     : undefined);
-  const modelOptions = discover
-    ? (catalog.data ?? []).map((m) => ({ ...m, id: ["opencode_local", "pi_local"].includes(harness) ? m.id : m.id.replace(/^openrouter\//, "") }))
-    : routing?.models ?? [];
+  const modelOptions = fromEndpoint
+    ? catalog.data ?? []
+    : discover
+      ? (catalog.data ?? []).map((m) => ({ ...m, id: ["opencode_local", "pi_local"].includes(harness) ? m.id : m.id.replace(/^openrouter\//, "") }))
+      : routing?.models ?? [];
   const connectionModels = effectiveRouting
     ? {
         models: modelOptions.map((m) => ({
           id: aiRoutingModel(effectiveRouting, harness, m.id),
           label: m.label ?? m.id,
         })),
-        isLoading: discover && (catalog.isLoading || catalogView.kind === "reconnecting"),
-        error: discover && catalogView.kind === "error" ? catalog.error : null,
-        refreshing: discover && catalog.isFetching,
-        refreshModels: discover ? async () => { await catalog.refetch(); } : undefined,
+        isLoading: discovering && (catalog.isLoading || catalogView.kind === "reconnecting"),
+        error: discovering && catalogView.kind === "error" ? catalog.error : null,
+        refreshing: discovering && catalog.isFetching,
+        refreshModels: discovering ? async () => { await catalog.refetch(); } : undefined,
         resolveModel: (model: string) =>
           aiRoutingModel(effectiveRouting, harness, model),
       }
