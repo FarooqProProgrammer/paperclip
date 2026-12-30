@@ -1,4 +1,5 @@
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { isCloudManagedInstance } from "./cloud-instance.js";
@@ -43,6 +44,8 @@ export const DEFAULT_BUNDLED_CATALOG_ROOT = "/app/packages/plugins";
  */
 export const BUNDLED_CATALOG_ROOT_ENV_VAR = "PAPERCLIP_BUNDLED_PLUGIN_ROOT";
 
+const SOURCE_PLUGIN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../packages/plugins");
+
 export interface BundledPluginCatalogEntry {
   /** Key the managed config's `plugins.autoInstall` list uses. */
   key: string;
@@ -56,6 +59,8 @@ export interface BundledPluginCatalogEntry {
    * containment when enforcement is on.
    */
   pathOverrideEnvVar?: string;
+  /** Self-hosted source checkouts have no image catalog; use the repo copy. */
+  sourceFallback?: boolean;
 }
 
 /**
@@ -68,6 +73,12 @@ export const BUNDLED_PLUGIN_CATALOG: readonly BundledPluginCatalogEntry[] = [
     key: "boxd",
     pluginKey: "paperclip.boxd-sandbox-provider",
     relativePath: "sandbox-providers/boxd",
+  },
+  {
+    key: "cloud-browser",
+    pluginKey: "paperclip.cloud-browser",
+    relativePath: "plugin-cloud-browser",
+    sourceFallback: true,
   },
   {
     key: "createos",
@@ -114,10 +125,10 @@ export const BUNDLED_PLUGIN_CATALOG: readonly BundledPluginCatalogEntry[] = [
 
 /**
  * Keys ensured on a self-hosted instance (no managed config present).
- * Exactly the pre-refactor behavior: the kubernetes sandbox provider is
- * auto-installed when its bundle is present, nothing else.
+ * The kubernetes sandbox provider and the Cloud Browser are auto-installed
+ * when their bundles are present.
  */
-export const SELF_HOSTED_AUTO_INSTALL_KEYS: readonly string[] = ["kubernetes"];
+export const SELF_HOSTED_AUTO_INSTALL_KEYS: readonly string[] = ["kubernetes", "cloud-browser"];
 
 export function resolveManagedBundledPluginKeys(
   keys: readonly string[] | null | undefined,
@@ -203,9 +214,12 @@ export function resolveBundledPluginInstalls(
     const override = entry.pathOverrideEnvVar
       ? opts.env[entry.pathOverrideEnvVar]?.trim()
       : undefined;
-    const localPath = override
+    let localPath = override
       ? path.resolve(override)
       : path.resolve(opts.catalogRoot, entry.relativePath);
+    if (!opts.enforceCatalogRoot && entry.sourceFallback && !fs.existsSync(localPath)) {
+      localPath = path.resolve(SOURCE_PLUGIN_ROOT, entry.relativePath);
+    }
     if (opts.enforceCatalogRoot && !isInsideRoot(canonicalize(localPath), canonicalRoot)) {
       throw new Error(
         `bundled plugin "${key}" resolves to "${localPath}", outside the bundled catalog root "${opts.catalogRoot}"; refusing to start`,

@@ -1,6 +1,7 @@
 {
   "name": "@paperclipai/plugin-cloud-browser",
   "version": "0.1.0",
+  "private": true,
   "description": "A browser inside Paperclip that people and agents drive together",
   "license": "MIT",
   "homepage": "https://github.com/paperclipai/paperclip",

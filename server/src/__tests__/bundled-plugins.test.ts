@@ -194,9 +194,9 @@ describe("resolveBundledPluginInstalls", () => {
     expect(resolved).toHaveLength(1);
   });
 
-  it("keeps the self-hosted default list to exactly the kubernetes bundle", () => {
-    expect(SELF_HOSTED_AUTO_INSTALL_KEYS).toEqual(["kubernetes"]);
-    const [entry] = resolveBundledPluginInstalls(SELF_HOSTED_AUTO_INSTALL_KEYS, {
+  it("installs only the kubernetes bundle and the Cloud Browser on self-hosted instances", () => {
+    expect(SELF_HOSTED_AUTO_INSTALL_KEYS).toEqual(["kubernetes", "cloud-browser"]);
+    const [entry, browser] = resolveBundledPluginInstalls(SELF_HOSTED_AUTO_INSTALL_KEYS, {
       catalogRoot: resolveBundledCatalogRoot({}),
       env: {},
       enforceCatalogRoot: false,
@@ -207,6 +207,8 @@ describe("resolveBundledPluginInstalls", () => {
       pluginKey: "paperclip.kubernetes-sandbox-provider",
       localPath: "/app/packages/plugins/sandbox-providers/kubernetes",
     });
+    // Outside the release image the browser comes from the source checkout.
+    expect(browser.localPath.endsWith(path.join("packages", "plugins", "plugin-cloud-browser"))).toBe(true);
   });
 
   it("covers every catalog entry with a path inside the default root", () => {
