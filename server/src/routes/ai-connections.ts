@@ -1,6 +1,7 @@
 import { connectionManagementGuard, connectionRequestActor, connectionRequestContext, connectionRequestUserId, aiLoginUserAction, filterConnectionManagementRows } from "./connection-management-authz.js";
 import { connectionManagementService } from "../services/connection-management.js";
 import { validateAiApiKey } from "../services/ai-api-key-test.js";
+import { listOpenAiCompatibleModels } from "../services/openai-compatible-models.js";
 export { validateAiApiKey } from "../services/ai-api-key-test.js";
 import { supportsLocalAiLogin } from "../services/local-ai-login-policy.js";
 import { localAiLoginService } from "../services/local-ai-login.js";
@@ -251,6 +252,40 @@ export function aiConnectionRoutes(db: Db, options: Parameters<typeof supportsLo
       connections,
     } satisfies AiConnectionList);
   });
+  router.get(
+    "/companies/:companyId/ai-connections/:connectionId/models", managementGuard("connections:read", "GET /companies/:companyId/ai-connections/:connectionId/models", { personal: true }),
+    async (req, res) => {
+      const companyId = req.params.companyId as string;
+      assertBoardOrAgent(req);
+      assertCompanyAccess(req, companyId);
+      const connectionId = z.string().uuid().safeParse(req.params.connectionId);
+      const grantId = z.string().uuid().safeParse(req.query.grantId);
+      if (!connectionId.success || !grantId.success) throw unprocessable("Invalid connection or grant ID");
+      const userId = responsibleUserForAiRequest(req);
+      // list() returns only the accounts this person may use.
+      const account = (await service.list(companyId, userId!))
+        .find((entry) => entry.id === connectionId.data && entry.grantId === grantId.data);
+      if (!account) throw notFound("AI connection not found");
+      const { routing } = account;
+      if (!routing?.baseUrl || routing.protocol !== "chat" || !["gateway", "local"].includes(routing.kind))
+        throw unprocessable("Model discovery needs an OpenAI-compatible endpoint connection");
+      if (account.status !== "connected") throw unprocessable("Reconnect or enable this connection", { code: "connection_unavailable" });
+      const [row] = await db.select({ connection: toolConnections, grant: connectionGrants })
+        .from(toolConnections).innerJoin(connectionGrants, eq(connectionGrants.connectionId, toolConnections.id))
+        .where(and(
+          eq(toolConnections.companyId, companyId), eq(toolConnections.id, connectionId.data),
+          eq(connectionGrants.companyId, companyId), eq(connectionGrants.id, grantId.data),
+        ));
+      if (!row) throw notFound("AI connection not found");
+      const actor = getActorInfo(req);
+      const apiKey = await service.credential(row, 0, {
+        responsibleUserId: userId, actorType: actor.actorType === "agent" ? "agent" : "user",
+        actorId: actor.actorId, heartbeatRunId: actor.runId,
+      });
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await listOpenAiCompatibleModels({ baseUrl: routing.baseUrl, apiKey: apiKey || null }));
+    },
+  );
   router.get(
     "/companies/:companyId/ai-connections/:connectionId/usage", managementGuard("connections:read", "GET /companies/:companyId/ai-connections/:connectionId/usage", { personal: true }),
     async (req, res) => {

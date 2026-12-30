@@ -3000,3 +3000,43 @@ function deferredSignal() {
   const promise = new Promise<void>(done => { resolve = done; });
   return { promise, resolve };
 }
+
+describe("OpenAI-compatible model discovery route", () => {
+  it("lists the endpoint's models only to someone allowed to use the connection", async () => {
+    const seen: Array<string | undefined> = [];
+    const endpoint = createServer((req, res) => {
+      seen.push(req.headers.authorization);
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ data: [{ id: "local-b" }, { id: "local-a" }] }));
+    });
+    endpoint.listen(0, "127.0.0.1");
+    await once(endpoint, "listening");
+    try {
+      const { port } = endpoint.address() as { port: number };
+      const account = await service.save(companyId, "alice", { provider: "openai", method: "api_key", ownership: "personal", name: "Local endpoint", apiKey: "sk-local-fixture", agentIds: [], allAgents: true,
+        routing: { kind: "local", protocol: "chat", auth: "bearer", baseUrl: `http://127.0.0.1:${port}/v1`, models: [] } }, "sk-local-fixture");
+      const appFor = (userId: string) => {
+        const app = express();
+        app.use((req, _res, next) => {
+          req.actor = { type: "board", source: "session", userId, companyIds: [companyId], memberships: [{ companyId, status: "active", membershipRole: "member" }], isInstanceAdmin: false } as typeof req.actor;
+          next();
+        });
+        app.use("/api", aiConnectionRoutes(db));
+        app.use((error: { status?: number; message: string }, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+          res.status(error.status ?? 500).json({ error: error.message });
+        });
+        return app;
+      };
+      const url = `/api/companies/${companyId}/ai-connections/${account.connectionId}/models?grantId=${account.grantId}`;
+      const allowed = await request(appFor("alice")).get(url);
+      expect(allowed.status).toBe(200);
+      expect(allowed.body).toEqual([{ id: "local-a", label: "local-a" }, { id: "local-b", label: "local-b" }]);
+      expect(seen).toEqual(["Bearer sk-local-fixture"]);
+      expect((await request(appFor("bob")).get(url)).status).toBe(404);
+      expect((await request(appFor("alice")).get(url.replace(companyId, otherCompanyId))).status).toBe(403);
+      expect(seen).toHaveLength(1);
+    } finally {
+      endpoint.close();
+    }
+  });
+});
