@@ -17,6 +17,9 @@ without vendor accounts or vendor logins, with a model picked per agent.
 - Agents on a removed provider are migrated to OpenAI Compatible and paused
   until a model is picked. Task history is kept.
 
+- The board UI offers several color palettes, each in light and dark. The
+  current neutral look stays the default. The choice is per browser.
+
 ## Non-goals
 
 - No new agent engine of our own.
@@ -47,5 +50,5 @@ configured endpoint.
 ## Delivery
 
 In stages, each leaving the tree typechecking and tests passing:
-endpoint model discovery, then offering only OpenAI Compatible, then the data
+color palettes, endpoint model discovery, then offering only OpenAI Compatible, then the data
 migration, then deleting the dead provider code.
