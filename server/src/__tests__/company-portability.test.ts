@@ -8,6 +8,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CompanyPortabilityFileEntry } from "@paperclipai/shared";
 import { runnerApiResponseReservations } from "@paperclipai/db";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+const retirement = vi.hoisted(() => ({ enforced: false }));
+vi.mock("../services/adapter-retirement.js", async () => {
+  const { isRetiredAdapterType } = await import("@paperclipai/shared");
+  return { isAdapterRetired: (type: string) => retirement.enforced && isRetiredAdapterType(type) };
+});
+
 const runnerTarget = vi.hoisted(() => ({ driver: "local", platform: "linux", architecture: "x64" }));
 
 vi.mock("../services/agent-runner-selection.js", async (importOriginal) => {
@@ -6170,6 +6177,24 @@ describe("company portability", () => {
     await portability.importBundle({ source: { type: "inline", rootPath: exported.rootPath, files }, include: { company: false, agents: true, projects: false, issues: false }, target: { mode: "existing_company", companyId: "company-1" }, agents: "all", collisionStrategy: "replace", adapterOverrides: { claudecoder: { adapterType: "codex_local", adapterConfig: { model: "gpt-5.5" } } } }, "user-1");
     expect(agentSvc.update).toHaveBeenCalledWith("agent-1", expect.objectContaining({ adapterType: expectedType, adapterConfig: expect.objectContaining({ model: "gpt-5.5", ...(expectedType === "paperclip_runner" ? { provider: "codex" } : {}) }) }));
     expect(agentSvc.create).not.toHaveBeenCalled();
+  });
+
+  it("imports an agent of a removed provider as OpenAI Compatible without its provider settings", async () => {
+    retirement.enforced = true;
+    try {
+      const [fixture] = await agentSvc.list();
+      agentSvc.list.mockResolvedValue([{ ...fixture, adapterType: "codex_local", adapterConfig: { model: "gpt-5.4" } }]);
+      const portability = companyPortabilityService({} as any);
+      const exported = await portability.exportBundle("company-1", { include: { company: false, agents: true, projects: false, issues: false } });
+      agentSvc.list.mockResolvedValue([]);
+      agentSvc.create.mockImplementation(async (_companyId: string, input: Record<string, unknown>) => ({ id: "agent-created", ...input }));
+      await portability.importBundle({ source: { type: "inline", rootPath: exported.rootPath, files: exported.files }, include: { company: false, agents: true, projects: false, issues: false }, target: { mode: "existing_company", companyId: "company-1" }, agents: "all", collisionStrategy: "rename" }, "user-1");
+      const created = agentSvc.create.mock.calls.at(-1)?.[1] as { adapterType: string; adapterConfig: Record<string, unknown> };
+      expect(created.adapterType).toBe("opencode_local");
+      expect(created.adapterConfig).not.toHaveProperty("model");
+    } finally {
+      retirement.enforced = false;
+    }
   });
 
   it("imports an unpaired Dot using its own option without enabling other Runner providers", async () => {

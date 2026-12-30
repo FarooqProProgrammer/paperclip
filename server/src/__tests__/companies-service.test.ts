@@ -29,6 +29,9 @@ import {
 // Observe the Cloud lifecycle doorbell without any network: the real
 // implementation is env-gated (a no-op off Cloud), so these tests assert
 // WHEN the service rings it, not what the ring does.
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 const notifyCloudSpy = vi.hoisted(() => vi.fn(async () => {}));
 vi.mock("../services/cloud-lifecycle-sync.js", () => ({
   isCloudPinnedPrimaryCompany: () => false,

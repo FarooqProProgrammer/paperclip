@@ -118,40 +118,16 @@ describeEmbeddedPostgres("POST /api/companies/:companyId/onboarding-seed", () =>
     expect(record[0]).toMatchObject({ firstTaskTitle: SEED.firstTask.title, firstTaskDetails: SEED.firstTask.details });
   });
 
-  it("uses the qualified Claude default for an unsupported seed adapter override", async () => {
+  it.each(["paperclip_runner", "codex_local"])("seeds OpenAI Compatible when the override names the removed %s adapter", async (configured) => {
     const previous = process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
-    process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = "paperclip_runner";
-    try {
-      const { companyId, app } = await seedCompany();
-
-      const response = await post(app, companyId, SEED);
-
-      expect(response.status).toBe(200);
-      const companyAgents = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
-      expect(companyAgents).toHaveLength(1);
-      expect(companyAgents[0]).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "acpx", acpxAgent: "claude", model: "claude-opus-5-5" } });
-    } finally {
-      if (previous === undefined) {
-        delete process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
-      } else {
-        process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = previous;
-      }
-    }
-  });
-
-  it("uses the creation default for server-seeded Codex", async () => {
-    const previous = process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
-    process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = "codex_local";
+    process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = configured;
     try {
       const { companyId, app } = await seedCompany();
       const response = await post(app, companyId, SEED);
       expect(response.status).toBe(200);
       const [agent] = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
-      expect(agent).toMatchObject({ adapterType: "paperclip_runner", adapterConfig: { provider: "codex" } });
-      expect(agent?.adapterConfig).toMatchObject({ paperclipSkillSync: { desiredSkills: expect.arrayContaining(["paperclipai/paperclip/paperclip-create-agent"]) } });
+      expect(agent?.adapterType).toBe("opencode_local");
       expect((await post(app, companyId, SEED)).body.changed).toBe(false);
-      const [replayed] = await ctx.db.select().from(agents).where(eq(agents.companyId, companyId));
-      expect(replayed?.adapterConfig).toEqual(agent?.adapterConfig);
     } finally {
       if (previous === undefined) delete process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE;
       else process.env.PAPERCLIP_ONBOARDING_SEED_ADAPTER_TYPE = previous;

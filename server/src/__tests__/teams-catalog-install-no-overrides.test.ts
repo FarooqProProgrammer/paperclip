@@ -11,6 +11,13 @@ import {
 } from "./helpers/embedded-postgres.js";
 import { teamsCatalogService } from "../services/teams-catalog.js";
 
+// The derived-runtime case below exercises legacy runner code and switches this off.
+const retirement = vi.hoisted(() => ({ enforced: true }));
+vi.mock("../services/adapter-retirement.js", async () => {
+  const { isRetiredAdapterType } = await import("@paperclipai/shared");
+  return { isAdapterRetired: (type: string) => retirement.enforced && isRetiredAdapterType(type) };
+});
+
 vi.mock("../services/agent-runner-selection.js", async importOriginal => {
   const actual = await importOriginal<typeof import("../services/agent-runner-selection.js")>();
   return { ...actual, resolveNewAgentRunnerForCompany: async (_db: unknown, _companyId: string, input: Parameters<typeof actual.resolveNewAgentRunnerForCompany>[2]) =>
@@ -77,7 +84,7 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     return new Map(rows.map((row) => [row.name, row]));
   }
 
-  it("installs core-exec-team end-to-end with no caller overrides and creates 3 native Claude agents", async () => {
+  it("installs core-exec-team end-to-end with no caller overrides and creates 3 OpenAI Compatible agents", async () => {
     const companyId = await seedEmptyCompany();
     const svc = teamsCatalogService(db);
 
@@ -95,12 +102,12 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
 
 
     const adapterTypes = Array.from(byName.values()).map((row) => row.adapterType);
-    expect(adapterTypes).toEqual(["paperclip_runner", "paperclip_runner", "paperclip_runner"]);
+    expect(adapterTypes).toEqual(["opencode_local", "opencode_local", "opencode_local"]);
     expect(adapterTypes).not.toContain("process");
     expect(adapterTypes).not.toContain("http");
   });
 
-  it("installs product-design end-to-end with no caller overrides and uses native Claude", async () => {
+  it("installs product-design end-to-end with no caller overrides and uses OpenAI Compatible", async () => {
     const companyId = await seedEmptyCompany();
     const svc = teamsCatalogService(db);
 
@@ -112,11 +119,11 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     const byName = await listAdapterTypesByName(companyId);
     expect(byName.size).toBe(1);
     const adapterTypes = Array.from(byName.values()).map((row) => row.adapterType);
-    expect(adapterTypes).toEqual(["paperclip_runner"]);
+    expect(adapterTypes).toEqual(["opencode_local"]);
     expect(adapterTypes).not.toContain("process");
   });
 
-  it("installs product-engineering end-to-end with no caller overrides and uses native Claude for every agent", async () => {
+  it("installs product-engineering end-to-end with no caller overrides and uses OpenAI Compatible for every agent", async () => {
     const companyId = await seedEmptyCompany();
     const svc = teamsCatalogService(db);
 
@@ -128,12 +135,12 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     const byName = await listAdapterTypesByName(companyId);
     expect(byName.size).toBe(3);
     const adapterTypes = Array.from(byName.values()).map((row) => row.adapterType);
-    expect(adapterTypes).toEqual(["paperclip_runner", "paperclip_runner", "paperclip_runner"]);
+    expect(adapterTypes).toEqual(["opencode_local", "opencode_local", "opencode_local"]);
     expect(adapterTypes).not.toContain("process");
     expect(byName.get("CTO")?.permissions).toMatchObject({ canCreateAgents: true });
   });
 
-  it("honors an explicit caller adapter override for a single slug while defaulting the rest to native Claude", async () => {
+  it("honors an explicit caller adapter override for a single slug while defaulting the rest to OpenAI Compatible", async () => {
     const companyId = await seedEmptyCompany();
     const svc = teamsCatalogService(db);
 
@@ -148,13 +155,15 @@ describeEmbeddedPostgres("teams catalog install with no caller adapter overrides
     const byName = await listAdapterTypesByName(companyId, "CTO");
     expect(byName.size).toBe(3);
     const ctoRow = Array.from(byName.values()).find((row) => row.role === "engineering-manager" || row.name === "CTO");
-    expect(ctoRow?.adapterType).toBe("paperclip_runner");
+    expect(ctoRow?.adapterType).toBe("opencode_local");
+    expect(ctoRow?.adapterConfig).toMatchObject({ model: "anthropic/claude-opus-4" });
     const otherAdapters = Array.from(byName.values())
       .filter((row) => row !== ctoRow)
       .map((row) => row.adapterType);
-    expect(otherAdapters).toEqual(["paperclip_runner", "paperclip_runner"]);
+    expect(otherAdapters).toEqual(["opencode_local", "opencode_local"]);
   });
   it("derived catalog installs selected native runtime without caller overrides", async () => {
+    retirement.enforced = false;
     const repositoryRoot = path.resolve(import.meta.dirname, "../../..");
     const temporaryRoot = await fs.mkdtemp(path.join(os.tmpdir(), "team-runtime-derived-pg-"));
     const oldDir = process.env.PAPERCLIP_TEAMS_CATALOG_DIR, oldDefault = process.env.PAPERCLIP_TEAMS_CATALOG_DEFAULT_ADAPTER_TYPE;

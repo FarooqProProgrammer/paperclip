@@ -77,6 +77,8 @@ import {
   readPaperclipSkillSyncPreference,
   writePaperclipSkillSyncPreference,
 } from "@paperclipai/adapter-utils/server-utils";
+import { isAdapterRetired } from "./adapter-retirement.js";
+import { OPENAI_COMPATIBLE_ADAPTER_TYPE } from "@paperclipai/shared";
 import { requireOpenCodeModelId } from "@paperclipai/adapter-opencode-local/server";
 import { findServerAdapter } from "../adapters/index.js";
 import { formatAttachmentSize, MAX_ATTACHMENT_BYTES } from "../attachment-types.js";
@@ -3667,7 +3669,8 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
     }
     if (adapterType !== "opencode_local") return;
     try {
-      requireOpenCodeModelId(adapterConfig.model);
+      // A package may arrive without a model; the agent cannot run until one is chosen.
+      if (adapterConfig.model !== undefined && adapterConfig.model !== "") requireOpenCodeModelId(adapterConfig.model);
     } catch (err) {
       const reason = err instanceof Error ? err.message : String(err);
       throw unprocessable(`Invalid opencode_local adapterConfig: ${reason}`);
@@ -3683,6 +3686,15 @@ export function companyPortabilityService(db: Db, storage?: StorageService) {
     runner?: AgentRunnerChoice,
     defaultEnvironmentId?: string | null,
   ) {
+    // A package made for a removed provider arrives as OpenAI Compatible,
+    // without its provider settings; the model is chosen afterwards.
+    const retired = typeof adapterType === "string" && isAdapterRetired(adapterType.trim());
+    if (retired) {
+      adapterType = OPENAI_COMPATIBLE_ADAPTER_TYPE;
+      adapterConfig = Object.fromEntries(Object.entries(adapterConfig)
+        .filter(([key]) => ["cwd", "env", "timeoutSec", "graceSec", "workspaceStrategy", "workspaceRuntime"].includes(key)));
+      runner = undefined;
+    }
     const resolved = await resolveNewAgentRunnerForCompany(db, companyId, {
       adapterType, adapterConfig, runner, defaultEnvironmentId,
     });

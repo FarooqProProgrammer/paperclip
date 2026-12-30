@@ -5,6 +5,9 @@ import { issueRecoveryActionService } from "../services/issue-recovery-actions.j
 import { localAiLoginService } from "../services/local-ai-login.js";
 // Background plan observations have their own provider-fixture coverage. Runtime
 // auth tests must not send the selected fixture credentials to a real provider.
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("../services/adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 vi.mock("../services/subscription-refresh.js", () => ({ refreshSubscriptionConnection: vi.fn().mockResolvedValue(undefined) }));
 import * as localCredentials from "../services/local-ai-credentials.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";

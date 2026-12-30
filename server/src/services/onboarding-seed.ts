@@ -4,6 +4,7 @@ import { agents, companyOnboardingSeeds, goals } from "@paperclipai/db";
 import type { ApplyOnboardingSeed } from "@paperclipai/shared";
 import { writePaperclipSkillSyncPreference } from "@paperclipai/adapter-utils/server-utils";
 import { findActiveServerAdapter } from "../adapters/registry.js";
+import { isAdapterRetired } from "./adapter-retirement.js";
 import { agentService } from "./agents.js";
 import { createAgentLifecycle, scheduleAgentLifecycle } from "./agent-lifecycle.js";
 import { withDedicatedDbConnection } from "@paperclipai/db";
@@ -32,7 +33,7 @@ function seededAgentAdapterType() {
     || FALLBACK_SEEDED_AGENT_ADAPTER_TYPE;
   // Server-seeded onboarding deliberately stays on a direct adapter. Native
   // runner rollout is an explicit post-onboarding configuration choice.
-  return configured === "paperclip_runner"
+  return configured === "paperclip_runner" || isAdapterRetired(configured)
     ? FALLBACK_SEEDED_AGENT_ADAPTER_TYPE
     : configured;
 }

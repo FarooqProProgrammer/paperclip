@@ -321,16 +321,16 @@ describe("teamsCatalogService", () => {
     );
   });
 
-  it("injects safe claude_local adapter defaults for every bundled agent when no overrides are supplied", async () => {
+  it("injects safe opencode_local adapter defaults for every bundled agent when no overrides are supplied", async () => {
     const svc = teamsCatalogService(testDb as any);
 
     await svc.installCatalogTeam("company-1", "core-exec-team");
 
     const [importInput] = mockCompanyPortabilityService.importBundle.mock.calls.at(-1)!;
     expect(importInput.adapterOverrides).toEqual({
-      ceo: { adapterType: "claude_local" },
-      cto: { adapterType: "claude_local" },
-      qa: { adapterType: "claude_local" },
+      ceo: { adapterType: "opencode_local" },
+      cto: { adapterType: "opencode_local" },
+      qa: { adapterType: "opencode_local" },
     });
   });
 
@@ -363,15 +363,15 @@ describe("teamsCatalogService", () => {
     await svc.installCatalogTeam("company-1", "product-design");
     const [designInput] = mockCompanyPortabilityService.importBundle.mock.calls.at(-1)!;
     expect(designInput.adapterOverrides).toEqual({
-      "ux-designer": { adapterType: "claude_local" },
+      "ux-designer": { adapterType: "opencode_local" },
     });
 
     await svc.installCatalogTeam("company-1", "product-engineering");
     const [engineeringInput] = mockCompanyPortabilityService.importBundle.mock.calls.at(-1)!;
     expect(engineeringInput.adapterOverrides).toEqual({
-      cto: { adapterType: "claude_local" },
-      qa: { adapterType: "claude_local" },
-      "senior-coder": { adapterType: "claude_local" },
+      cto: { adapterType: "opencode_local" },
+      qa: { adapterType: "opencode_local" },
+      "senior-coder": { adapterType: "opencode_local" },
     });
   });
 
@@ -399,9 +399,9 @@ describe("teamsCatalogService", () => {
 
     const [importInput] = mockCompanyPortabilityService.importBundle.mock.calls.at(-1)!;
     expect(importInput.adapterOverrides).toEqual({
-      ceo: { adapterType: "claude_local" },
+      ceo: { adapterType: "opencode_local" },
       cto: { adapterType: "opencode_local", adapterConfig: { model: "anthropic/claude-opus-4" } },
-      qa: { adapterType: "claude_local" },
+      qa: { adapterType: "opencode_local" },
     });
     // Caller-supplied object must not be mutated in place.
     expect(callerOverrides).toEqual({
@@ -421,7 +421,7 @@ describe("teamsCatalogService", () => {
     });
 
     expect(result.warnings).not.toEqual(
-      expect.arrayContaining([expect.stringContaining("default to claude_local")]),
+      expect.arrayContaining([expect.stringContaining("default to opencode_local")]),
     );
   });
 

@@ -8,6 +8,9 @@ import os from "node:os";
 import path from "node:path";
 import { getEmbeddedPostgresTestSupport, startEmbeddedPostgresTestDatabase } from "../__tests__/helpers/embedded-postgres.js";
 
+// This suite exercises legacy adapter code that new selections can no longer reach.
+vi.mock("./adapter-retirement.js", () => ({ isAdapterRetired: () => false }));
+
 const legacy = vi.hoisted(() => ({ extraTypes: [] as string[], get: vi.fn(() => [] as string[]), set: vi.fn() }));
 vi.mock("./adapter-plugin-store.js", () => ({
   getDisabledAdapterTypes: legacy.get,
