@@ -346,7 +346,7 @@ rl.on("line",line=>{const m=JSON.parse(line);
 });
 `, { mode: 0o600 });
     const manifest: PaperclipPluginManifestV1 = { id: "test.startup-cleanup", apiVersion: 1, version: "1.0.0",
-      displayName: "Cleanup fixture", description: "Cleanup fixture", author: "Paperclip", categories: ["automation"],
+      displayName: "Cleanup fixture", description: "Cleanup fixture", author: "Crewdeck", categories: ["automation"],
       capabilities: [], entrypoints: { worker: "worker.cjs" } };
     const manager = createPluginWorkerManager();
     await manager.startWorker(manifest.id, { entrypointPath, manifest, config: {},

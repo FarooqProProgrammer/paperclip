@@ -850,7 +850,7 @@ describe("shared ACPX engine runtime behavior", () => {
     expect(resetPrompt).not.toContain("Execution contract:");
   });
 
-  it("includes Paperclip env and API access notes in the ACPX prompt without leaking the token", async () => {
+  it("includes Crewdeck env and API access notes in the ACPX prompt without leaking the token", async () => {
     const { meta } = await runExecutor(
       { agent: "custom", agentCommand: "node ./fake-acp.js" },
       {
@@ -868,13 +868,13 @@ describe("shared ACPX engine runtime behavior", () => {
 
     const prompt = String(meta[0]?.prompt ?? "");
     const promptMetrics = meta[0]?.promptMetrics as Record<string, number> | undefined;
-    expect(prompt).toContain("Paperclip runtime note:");
+    expect(prompt).toContain("Crewdeck runtime note:");
     expect(prompt).toContain("PAPERCLIP_AGENT_ID");
     expect(prompt).toContain("PAPERCLIP_API_KEY");
     expect(prompt).not.toContain("PAPERCLIP_WAKE_PAYLOAD_JSON");
-    expect(prompt).toContain("## Paperclip Wake Payload");
+    expect(prompt).toContain("## Crewdeck Wake Payload");
     expect(prompt).toContain("TEST-1");
-    expect(prompt).toContain("Paperclip API access note:");
+    expect(prompt).toContain("Crewdeck API access note:");
     expect(prompt).toContain('PAPERCLIP_API_BASE="${PAPERCLIP_API_URL%/}"; PAPERCLIP_API_BASE="${PAPERCLIP_API_BASE%/api}"');
     expect(prompt).toContain("$PAPERCLIP_API_BASE/api/agents/me");
     expect(prompt).toContain("$PAPERCLIP_API_BASE/api/issues/$PAPERCLIP_TASK_ID");
@@ -1033,9 +1033,9 @@ describe("shared ACPX engine runtime behavior", () => {
     const promptMetrics = meta[0]?.promptMetrics as Record<string, number> | undefined;
     expect(prompt).toContain("## External chat response contract");
     expect(prompt).toContain("# CHAT-1 — Answer the provider message");
-    expect(prompt).toContain("Make zero Paperclip API calls");
-    expect(prompt).not.toContain("Paperclip API access note:");
-    expect(prompt).not.toContain("Paperclip runtime note:");
+    expect(prompt).toContain("Make zero Crewdeck API calls");
+    expect(prompt).not.toContain("Crewdeck API access note:");
+    expect(prompt).not.toContain("Crewdeck runtime note:");
     expect(prompt).not.toContain(
       "Leave durable progress in comments, documents, or work products",
     );
@@ -1085,7 +1085,7 @@ describe("shared ACPX engine runtime behavior", () => {
     const prompt = String(meta[0]?.prompt ?? "");
     expect(prompt).not.toContain("read_current_wake_comments");
     expect(prompt).not.toContain("## External chat response contract");
-    expect(prompt).toContain("Paperclip API access note:");
+    expect(prompt).toContain("Crewdeck API access note:");
     expect(prompt).toContain("Only fetch the API thread");
   });
 
@@ -1137,7 +1137,7 @@ describe("shared ACPX engine runtime behavior", () => {
     );
 
     const prompt = String(meta[0]?.prompt ?? "");
-    expect(prompt).toContain("Paperclip API access note:");
+    expect(prompt).toContain("Crewdeck API access note:");
     expect(prompt).toContain("Use a real issue id from the current context before making issue write requests.");
     expect(prompt).not.toContain("$PAPERCLIP_API_BASE/api/issues/$PAPERCLIP_TASK_ID");
   });
@@ -2942,7 +2942,7 @@ describe("shared ACPX engine runtime behavior", () => {
     await expect(fs.readFile(path.join(stateDir, "run-stderr", "run-warm-2.log"), "utf8")).resolves.toContain("current-run-stderr");
   });
 
-  it("passes Paperclip env through ACPX session options instead of process.env", async () => {
+  it("passes Crewdeck env through ACPX session options instead of process.env", async () => {
     let observedSessionEnv: Record<string, string> | undefined;
     const execute = createAcpxEngineExecutor({
       createRuntime: () => ({
@@ -2980,7 +2980,7 @@ describe("shared ACPX engine runtime behavior", () => {
     }
   });
 
-  it("writes a Paperclip-managed .claude/settings.local.json for the claude agent so it can reach the Paperclip API", async () => {
+  it("writes a Paperclip-managed .claude/settings.local.json for the claude agent so it can reach the Crewdeck API", async () => {
     const root = await makeTempRoot();
     const stateDir = path.join(root, "state");
     const cwd = path.join(root, "worktree");
@@ -3015,7 +3015,7 @@ describe("shared ACPX engine runtime behavior", () => {
     expect(note).toBeTruthy();
   });
 
-  it("merges Paperclip allowlist into an existing .claude/settings.local.json without losing user entries", async () => {
+  it("merges Crewdeck allowlist into an existing .claude/settings.local.json without losing user entries", async () => {
     const root = await makeTempRoot();
     const stateDir = path.join(root, "state");
     const cwd = path.join(root, "worktree");
@@ -3804,7 +3804,7 @@ describe("ACP activity diagnostics", () => {
     // The host only observes the request; ACPX's permission mode decides it.
     expect(permissionDecisions).toEqual([undefined]);
     expect(logs.join("")).toContain(
-      "[paperclip] A pending tool call (kind other) had no update for 6s; ending the turn. Its permission request did not reach Paperclip.",
+      "[paperclip] A pending tool call (kind other) had no update for 6s; ending the turn. Its permission request did not reach Crewdeck.",
     );
     const diagnostics = Object.fromEntries(Object.entries(result.resultJson ?? {}).filter(([key]) => key.startsWith("acp")));
     expect(JSON.stringify(diagnostics)).not.toContain("private");
@@ -3900,7 +3900,7 @@ describe("ACP activity diagnostics", () => {
       acpSettledSameKindToolCount: 0,
       acpSettledSameKindToolPermissionRequestedCount: 0,
     });
-    expect(logs.join("")).toContain("Its permission request reached Paperclip.");
+    expect(logs.join("")).toContain("Its permission request reached Crewdeck.");
   }, 15_000);
 
   it("leaves a turn alone while its long-running tool keeps receiving updates", async () => {

@@ -45,7 +45,7 @@ const fakeClient: MachineSignInClient = {
   test: async (_connectionId, input) => {
     await new Promise((resolve) => setTimeout(resolve, 400));
     if (input.clientId !== "paperclip-automation") {
-      throw new Error("The provider didn't accept Paperclip's key. Check the client ID and that the public key shown here is registered for it.");
+      throw new Error("The provider didn't accept Crewdeck's key. Check the client ID and that the public key shown here is registered for it.");
     }
     return {} as ConnectToolAppResult;
   },
@@ -85,14 +85,14 @@ export const RegisterPublicKey: Story = { args: { initialSetup: draft } };
 export const TestFailed: Story = {
   args: {
     initialSetup: { ...draft, machineSignIn: { ...draft.machineSignIn, clientId: "wrong-client" } },
-    initialError: "The provider didn't accept Paperclip's key. Check the client ID and that the public key shown here is registered for it.",
+    initialError: "The provider didn't accept Crewdeck's key. Check the client ID and that the public key shown here is registered for it.",
   },
 };
 
 export const SignInServiceChanged: Story = {
   args: {
     initialSetup: { ...draft, machineSignIn: { ...draft.machineSignIn, clientId: "paperclip-automation" } },
-    initialError: "This server now sends sign-in to a different service (login.other.example). Paperclip won't send this connection's credentials there. Set up machine sign-in again to trust the new service.",
+    initialError: "This server now sends sign-in to a different service (login.other.example). Crewdeck won't send this connection's credentials there. Set up machine sign-in again to trust the new service.",
   },
 };
 

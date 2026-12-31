@@ -17,7 +17,7 @@ suite("pending-cleanup obligation owned by the cleanup queue", () => {
     temporary = await startEmbeddedPostgresTestDatabase("paperclip-pending-cleanup-queue-owner-");
     db = createDb(temporary.connectionString);
     companyId = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "PCQ",
+    await db.insert(companies).values({ id: companyId, name: "Crewdeck", issuePrefix: "PCQ",
       requireBoardApprovalForNewAgents: false });
   }, 30_000);
 

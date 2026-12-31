@@ -406,7 +406,7 @@ export function projectExecution(
     // the task continues through that record.
     if (recoveryAction.evidence.continuationDelivery === "coalesced") {
       projection.cause = null;
-      projection.nextAction = "Paperclip continues the task in a fresh run from its saved work.";
+      projection.nextAction = "Crewdeck continues the task in a fresh run from its saved work.";
       return set("queued", "Continuing automatically");
     }
     const reconciliation = recoveryAction.evidence.executionReconciliation;
@@ -436,7 +436,7 @@ export function projectExecution(
     projection.nextAction = deliveredRunId
       ? null
       : recoveryAction.evidence.freshContinuationSettlement
-        ? "Paperclip continues the task in a fresh run from its saved work."
+        ? "Crewdeck continues the task in a fresh run from its saved work."
         : "The previous execution is reconciled. Its continuation is queued for delivery.";
     return set(
       deliveredRunId ? "completed" : "queued",
@@ -485,7 +485,7 @@ export function projectExecution(
   )) {
     projection.recoveryOwner = "agent";
     if (coordinator?.failureCode === "native_governed_wait_settlement_pending") {
-      projection.nextAction = "The work and waiting state are saved. Paperclip is confirming shutdown before continuing.";
+      projection.nextAction = "The work and waiting state are saved. Crewdeck is confirming shutdown before continuing.";
       return set("finishing", "Finishing shutdown");
     }
     return set(

@@ -74,7 +74,7 @@ vi.mock("./hooks/useCompanyHomePath", () => ({ useCompanyHomePath: () => homeSta
 
 vi.mock("./pages/Dashboard", () => ({ Dashboard: () => <div>CLASSIC_DASHBOARD</div> }));
 
-const COMPANY = { id: "company-1", name: "Paperclip", issuePrefix: "PAP", status: "active" };
+const COMPANY = { id: "company-1", name: "Crewdeck", issuePrefix: "PAP", status: "active" };
 vi.mock("./context/CompanyContext", () => ({
   useCompany: () => ({ companies: [COMPANY], selectedCompanyId: COMPANY.id, selectedCompany: COMPANY, loading: false }),
   CompanyProvider: ({ children }: { children: ReactNode }) => <>{children}</>,

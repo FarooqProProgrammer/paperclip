@@ -39,7 +39,7 @@ suite("run start hand-over between an old and a new server during a deploy overl
     admin = createDb(temporary.connectionString);
     companyId = randomUUID();
     agentId = randomUUID();
-    await admin.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: "RSH", requireBoardApprovalForNewAgents: false });
+    await admin.insert(companies).values({ id: companyId, name: "Crewdeck", issuePrefix: "RSH", requireBoardApprovalForNewAgents: false });
     await admin.insert(agents).values({ id: agentId, companyId, name: "Builder", adapterType: "codex_local", status: "idle" });
   }, 30_000);
 

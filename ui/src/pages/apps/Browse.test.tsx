@@ -117,7 +117,7 @@ vi.mock("@/lib/router", () => ({
 vi.mock("@/context/CompanyContext", () => ({
   useCompany: () => ({
     selectedCompanyId: "company-1",
-    selectedCompany: { id: "company-1", name: "Paperclip" },
+    selectedCompany: { id: "company-1", name: "Crewdeck" },
   }),
 }));
 
@@ -235,7 +235,7 @@ describe("Connectors landing page", () => {
           tagline: "Search and draft email.",
           availability: {
             available: false,
-            reason: "Gmail is not available on this Paperclip instance yet.",
+            reason: "Gmail is not available on this Crewdeck instance yet.",
           },
         }),
       ],
@@ -339,7 +339,7 @@ describe("Connectors landing page", () => {
     expect(container.querySelector('[data-app-slug="tailscale"]')).toBeNull();
   });
 
-  it("keeps assistant setup in the Paperclip catalog when filtering connection sources", async () => {
+  it("keeps assistant setup in the Crewdeck catalog when filtering connection sources", async () => {
     await renderBrowse(false);
     const assistantButton = () => container.querySelector('[aria-label="Set up Assistant Connection (MCP)"]');
     expect(assistantButton()).not.toBeNull();
@@ -353,7 +353,7 @@ describe("Connectors landing page", () => {
     expect(container.textContent).not.toContain("No connectors match");
   });
 
-  const assistantGrant = { id: "grant", companyId: "company-1", companyName: "Paperclip", clientName: "Claude", scopes: ["paperclip:read"], createdAt: "2026-10-06T00:00:00Z", revokedAt: null };
+  const assistantGrant = { id: "grant", companyId: "company-1", companyName: "Crewdeck", clientName: "Claude", scopes: ["paperclip:read"], createdAt: "2026-10-06T00:00:00Z", revokedAt: null };
 
   it("shows active assistant grants in Installed and removes them after revocation", async () => {
     assistantConnectionsMock.mockResolvedValue([assistantGrant]);
@@ -464,7 +464,7 @@ describe("Connectors landing page", () => {
     return document.querySelector<HTMLElement>('[role="menu"]')!;
   }
 
-  it("defaults to Paperclip with five chips, expands search to All, and retains explicit source scope", async () => {
+  it("defaults to Crewdeck with five chips, expands search to All, and retains explicit source scope", async () => {
     aggregatorCatalogMock.push(indexedApp("Remote App", ["composio"]));
     await renderBrowse(false);
     expect(container.querySelector('[aria-label="App filters"]')?.textContent).toBe("PaperclipComposioArcadeInstalledAll");
@@ -473,7 +473,7 @@ describe("Connectors landing page", () => {
     expect(container.querySelector('[aria-checked="true"]')?.textContent).toBe("All");
     expect(container.querySelector('[data-app-slug="remote-app"]')).toBeTruthy();
     await search("");
-    expect(container.querySelector('[aria-checked="true"]')?.textContent).toBe("Paperclip");
+    expect(container.querySelector('[aria-checked="true"]')?.textContent).toBe("Crewdeck");
     await clickButton("Arcade", container);
     await search("Remote App");
     expect(container.querySelector('[aria-checked="true"]')?.textContent).toBe("Arcade");
@@ -660,7 +660,7 @@ describe("Connectors landing page", () => {
     expect(fathom()?.textContent).toContain("Meeting notes");
     expect(fathom()?.querySelector('[title="Connected"]')).toBeTruthy();
 
-    listComposioAppsMock.mockRejectedValue(new ApiError("Paperclip is restarting.", 503, { error: "tenant_app_unavailable" }));
+    listComposioAppsMock.mockRejectedValue(new ApiError("Crewdeck is restarting.", 503, { error: "tenant_app_unavailable" }));
     await act(async () => { await client.invalidateQueries({ queryKey: ["tools", "aggregator-apps"] }); });
     await flushReact();
 
@@ -669,7 +669,7 @@ describe("Connectors landing page", () => {
     expect(container.textContent).not.toContain("Last known account · Refresh to verify");
     expect(container.textContent).not.toContain("Couldn’t load Composio accounts");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
-    expect(container.textContent).not.toContain("Paperclip is restarting.");
+    expect(container.textContent).not.toContain("Crewdeck is restarting.");
   });
 
   it("reports a real aggregator account failure while keeping the last known accounts", async () => {
@@ -1246,7 +1246,7 @@ describe("Connectors landing page", () => {
 
   it("keeps Notebook removal available while hiding reconnect and new-account controls", async () => {
     listGalleryMock.mockResolvedValue({ apps: [getAppStoreDefinition("paperclip-notebook")] });
-    listApplicationsMock.mockResolvedValue({ applications: [application({ id: "notebook-app", name: "Paperclip Notebook",
+    listApplicationsMock.mockResolvedValue({ applications: [application({ id: "notebook-app", name: "Crewdeck Notebook",
       applicationKey: "app-gallery:paperclip-notebook:one", metadata: { sourceTemplateKey: "paperclip-notebook" } })] });
     listConnectionsMock.mockResolvedValue({ connections: [connection({ id: "saved-notebook", applicationId: "notebook-app",
       name: "Notebook account", config: { sourceTemplateKey: "paperclip-notebook" }, healthStatus: "error", requiresReauthorization: true })] });
@@ -1692,7 +1692,7 @@ describe("Connectors landing page", () => {
     );
   });
 
-  it("tells the user when Paperclip could not end Google access and links to Google's page", async () => {
+  it("tells the user when Crewdeck could not end Google access and links to Google's page", async () => {
     listApplicationsMock.mockResolvedValue({ applications: [application()] });
     listConnectionsMock.mockResolvedValue({ connections: [connection()] });
     archiveConnectionMock.mockResolvedValueOnce({
@@ -1722,7 +1722,7 @@ describe("Connectors landing page", () => {
     expect(pushToastMock).toHaveBeenCalledWith(expect.objectContaining({
       title: "Connection removed",
       tone: "warn",
-      body: expect.stringContaining("Paperclip removed the connection but couldn't end its access at Google."),
+      body: expect.stringContaining("Crewdeck removed the connection but couldn't end its access at Google."),
       action: expect.objectContaining({ label: "Open Google account connections" }),
     }));
     expect(JSON.stringify(pushToastMock.mock.calls.at(-1))).not.toContain("broker_unavailable");
@@ -1815,7 +1815,7 @@ describe("Connectors landing page", () => {
     await flushReact();
     expect(chatSetupMock).not.toHaveBeenCalled();
     expect(emailControlMock).not.toHaveBeenCalled();
-    expect(document.body.textContent).toContain("Existing Paperclip tasks and conversation history remain available.");
+    expect(document.body.textContent).toContain("Existing Crewdeck tasks and conversation history remain available.");
     chatListMock.mockResolvedValue([]);
     await act(() => Array.from(document.querySelectorAll("button")).find((button) => button.textContent?.trim() === "Remove connection")!.click());
     await flushReact();

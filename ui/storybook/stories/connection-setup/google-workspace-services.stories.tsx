@@ -11,7 +11,7 @@ const meta = {
     capabilities: ["connection-setup/catalog", "app-permissions/account-maintenance"],
     status: "current", implementation: "mixed", boundary: "fixtures",
     notes: "Production service fields and picker with simulated journey callbacks. No provider authorization, persistence, or Google verification is established by these stories.",
-  }, docs: { description: { component: "The production service picker and fixture-backed journey previews. Google authorization is simulated without provider calls. Paperclip audiences and action policies remain separate." } } },
+  }, docs: { description: { component: "The production service picker and fixture-backed journey previews. Google authorization is simulated without provider calls. Crewdeck audiences and action policies remain separate." } } },
 } satisfies Meta<typeof ServiceConsent>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -24,14 +24,14 @@ export const ProductionPickerReadOnly: Story = {
   parameters: { docs: { description: { story: "The data-use disclosure follows the selection: only selected services are described, at their chosen access level." } } },
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
-    const disclosure = body.getByRole("region", { name: "How Paperclip uses your Google data" });
+    const disclosure = body.getByRole("region", { name: "How Crewdeck uses your Google data" });
     await expect(disclosure).toHaveTextContent("Gmail: agents can read and search your email.");
-    await expect(disclosure).not.toHaveTextContent(/Drive|drafts|sending|Paperclip does not send/);
+    await expect(disclosure).not.toHaveTextContent(/Drive|drafts|sending|Crewdeck does not send/);
     await expect(disclosure).toHaveTextContent("the content is sent to the AI model provider configured for your workspace");
     await expect(within(disclosure).getByRole("link", { name: /Limited Use/ })).toHaveAttribute("href", "https://paperclip.ing/privacy");
     await userEvent.click(body.getByRole("switch", { name: /^Gmail$/ }));
     await userEvent.click(body.getByRole("switch", { name: /^Calendar$/ }));
-    await expect(body.queryByRole("region", { name: "How Paperclip uses your Google data" })).not.toBeInTheDocument();
+    await expect(body.queryByRole("region", { name: "How Crewdeck uses your Google data" })).not.toBeInTheDocument();
     await expect(body.getByRole("status")).toHaveTextContent("Select at least one service to continue.");
   },
 };

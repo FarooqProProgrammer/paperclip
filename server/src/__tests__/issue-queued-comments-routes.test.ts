@@ -122,7 +122,7 @@ describeEmbeddedPostgres("issue queued-comment routes", () => {
     await db.insert(agents).values({
       id: agentId,
       companyId,
-      name: "Paperclip Runner",
+      name: "Crewdeck Runner",
       role: "engineer",
       status: "idle",
       adapterType: "paperclip_runner",
@@ -2387,7 +2387,7 @@ describeEmbeddedPostgres("issue queued-comment routes", () => {
       effectiveResolverPolicy: "human_only", resolverPolicyProvenance: "explicit",
       title: "Connect Slack", summary: "The agent needs this connection to continue.",
       payload: { version: 1, serviceSlug: "slack", serviceName: "Slack", phase: "requested",
-        requestingAgentId: seeded.agentId, requestingAgentName: "Paperclip Runner" },
+        requestingAgentId: seeded.agentId, requestingAgentName: "Crewdeck Runner" },
       result: { version: 1, outcome: "declined", reason: null },
     });
     // Same receipt shape as wakeConnectionIntentAfterResolution.

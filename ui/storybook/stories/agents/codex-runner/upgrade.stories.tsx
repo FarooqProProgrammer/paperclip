@@ -23,7 +23,7 @@ function installUpgradeFixture({ harness = "codex_local", failOnce = false, inco
   resetOnboardingFixtureState();
   setOnboardingFixtureState({ environments: "local", authSignal: "present", localLoginStatus: "ready" });
   const profile = harness === "claude_local" ? { provider: "acpx", acpxAgent: "claude" } : { provider: "codex" };
-  const savedComputer = { id: "environment-native-recovery", name: "Paperclip Sandbox", driver: "sandbox", status: "active",
+  const savedComputer = { id: "environment-native-recovery", name: "Crewdeck Sandbox", driver: "sandbox", status: "active",
     config: { provider: "daytona", snapshot: "managed-snapshot" }, metadata: { managedByPaperclip: true } };
   let qualified = false;
   let agent = { ...storybookAgents[0]!, urlKey: "migration-agent", name: harness === "claude_local" ? "ClaudeWriter" : "CodexCoder",
@@ -119,14 +119,14 @@ export const Upgrading: Story = { parameters: { runnerUpgrade: { delay: 60_000 }
 export const UpgradeCodex: Story = { play: async ({ canvasElement }) => {
   const page = within(canvasElement);
   await userEvent.click(await page.findByRole("button", { name: "Upgrade runner" }));
-  await expect(await page.findByText("Upgraded to Paperclip Runner.")).toBeVisible();
+  await expect(await page.findByText("Upgraded to Crewdeck Runner.")).toBeVisible();
   await waitFor(() => expect(page.queryByRole("button", { name: "Upgrade runner" })).not.toBeInTheDocument());
   await expect(await page.findByRole("button", { name: /^Model$/ })).toHaveTextContent(/gpt-5.4/i);
 } };
 export const UpgradeClaude: Story = { ...UpgradeCodex, parameters: { runnerUpgrade: { harness: "claude_local" } }, play: async ({ canvasElement }) => {
   const page = within(canvasElement);
   await userEvent.click(await page.findByRole("button", { name: "Upgrade runner" }));
-  await expect(await page.findByText("Upgraded to Paperclip Runner.")).toBeVisible();
+  await expect(await page.findByText("Upgraded to Crewdeck Runner.")).toBeVisible();
   await expect(await page.findByRole("button", { name: /^Model$/ })).toHaveTextContent(/claude[- ]sonnet[- ]4[-.]6/i);
 } };
 export const FailureAndRetry: Story = { parameters: { runnerUpgrade: { failOnce: true } }, play: async ({ canvasElement }) => {
@@ -134,20 +134,20 @@ export const FailureAndRetry: Story = { parameters: { runnerUpgrade: { failOnce:
   await userEvent.click(await page.findByRole("button", { name: "Upgrade runner" }));
   await expect(await page.findByRole("alert")).toHaveTextContent("Could not save this agent");
   await userEvent.click(page.getByRole("button", { name: "Upgrade runner" }));
-  await expect(await page.findByText("Upgraded to Paperclip Runner.")).toBeVisible();
+  await expect(await page.findByText("Upgraded to Crewdeck Runner.")).toBeVisible();
 } };
 export const IncompatibleClaudeSetting: Story = { name: "Ignored Claude setting", parameters: { runnerUpgrade: { harness: "claude_local", incompatible: true } }, play: async ({ canvasElement }) => {
   const page = within(canvasElement);
   await expect(await page.findByText(/Chrome integration.*is ignored/)).toBeVisible();
   await userEvent.click(await page.findByRole("button", { name: "Upgrade runner" }));
-  await expect(await page.findByText("Upgraded to Paperclip Runner.")).toBeVisible();
+  await expect(await page.findByText("Upgraded to Crewdeck Runner.")).toBeVisible();
 } };
 export const RepairAndUpgrade: Story = { ...IncompatibleClaudeSetting, name: "Remove obsolete option and upgrade", play: async ({ canvasElement }) => {
   const page = within(canvasElement);
   await userEvent.click(await page.findByRole("switch", { name: "Enable Chrome" }));
   await expect(page.getByText("Your unsaved changes will be included.")).toBeVisible();
   await userEvent.click(page.getByRole("button", { name: "Upgrade runner" }));
-  await expect(await page.findByText("Upgraded to Paperclip Runner.")).toBeVisible();
+  await expect(await page.findByText("Upgraded to Crewdeck Runner.")).toBeVisible();
 } };
 export const AlreadyUpgraded: Story = { parameters: { runnerUpgrade: { upgraded: true } } };
 export const UnavailableEnvironment: Story = { parameters: { runnerUpgrade: { unavailable: true } } };

@@ -59,7 +59,7 @@ describe("durable system recovery budget", () => {
       message: "Automatic recovery of saved work stopped after 1 attempts (last failure: allocation_ownership_ambiguous). "
         + "Retry recovery to export and merge from the retained sandbox again; no provider turn is submitted. "
         + "If Retry keeps failing, inspect the run and its environment." } }, runId);
-    expect(display?.message).toContain("Paperclip cannot recover the unsaved files from the previous run");
+    expect(display?.message).toContain("Crewdeck cannot recover the unsaved files from the previous run");
     expect(display?.message).not.toMatch(manual);
   });
 
@@ -70,10 +70,10 @@ describe("durable system recovery budget", () => {
     expect(isDeterministicRecoveryRefusal(refused)).toBe(true);
     expect(savedFilesUnrecoverable(refused)).toBe(true);
     const text = exhaustedSystemRecoveryAction(refused);
-    expect(text).toContain("Paperclip cannot recover the unsaved files from the previous run: Paperclip cannot prove which runs used the sandbox that holds the saved files.");
+    expect(text).toContain("Crewdeck cannot recover the unsaved files from the previous run: Crewdeck cannot prove which runs used the sandbox that holds the saved files.");
     expect(text).not.toContain("allocation_ownership_ambiguous");
     expect(text).toContain("Retry continues the task in a new workspace from its recorded work, without those files");
-    expect(text).not.toMatch(/succeeds only after|Paperclip is updated|runs the check again|last saved version/);
+    expect(text).not.toMatch(/succeeds only after|Crewdeck is updated|runs the check again|last saved version/);
     expect(text).not.toMatch(/after automatic retries|stopped after|Retry to try again/);
 
     const missing = failSystemRecovery(reserveSystemRecoveryAttempt(createSystemRecovery(randomUUID()), 0)!,
@@ -85,7 +85,7 @@ describe("durable system recovery budget", () => {
     const transient = failSystemRecovery(reserveSystemRecoveryAttempt(createSystemRecovery(randomUUID()), 0)!,
       new SystemRecoveryFailure("export_interrupted", "user_action_required"), { now: 0 });
     expect(savedFilesUnrecoverable(transient)).toBe(false);
-    expect(exhaustedSystemRecoveryAction(transient)).toBe("Paperclip could not recover the agent's saved files. "
+    expect(exhaustedSystemRecoveryAction(transient)).toBe("Crewdeck could not recover the agent's saved files. "
       + "Press Retry to try again; the agent will not repeat its work.");
     expect(exhaustedSystemRecoveryAction({ ...transient, attempts: 6 })).toContain("after 6 tries");
 

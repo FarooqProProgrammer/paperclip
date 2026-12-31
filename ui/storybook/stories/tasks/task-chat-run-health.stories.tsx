@@ -46,7 +46,7 @@ const answer: TaskChatMessageItem = {
   kind: "message",
   author: "agent",
   channel: "final",
-  text: "I couldn't reach the Paperclip tools in this run, so I can't post the findings to the task or update its status. From the code: the retry path re-enqueues a delivery before the first attempt records its event id, so a slow first attempt and its retry both send. I've drafted an idempotency check on the event id; the fix is in `delivery-worker.ts`.",
+  text: "I couldn't reach the Crewdeck tools in this run, so I can't post the findings to the task or update its status. From the code: the retry path re-enqueues a delivery before the first attempt records its event id, so a slow first attempt and its retry both send. I've drafted an idempotency check on the event id; the fix is in `delivery-worker.ts`.",
 };
 
 const completedItems: TaskChatItem[] = [

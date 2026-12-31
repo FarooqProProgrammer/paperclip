@@ -63,7 +63,7 @@ function CoordinatorDockQueue({ count, mobile }: { count: number; mobile: boolea
   return (
     <div className="coordinator-workspace flex h-dvh flex-col bg-background text-foreground">
       <header data-testid="story-task-header" className="shrink-0 border-b border-border px-4 py-3 text-sm font-medium">
-        ONB-1 · Paperclip onboarding
+        ONB-1 · Crewdeck onboarding
       </header>
       <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div data-testid="task-chat-thread" className="relative flex min-h-0 flex-1 flex-col">

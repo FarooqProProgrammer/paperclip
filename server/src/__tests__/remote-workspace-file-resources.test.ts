@@ -205,7 +205,7 @@ describeDatabase("remote workspace ordinary file routes", () => {
       const pluginKey = `paperclip.${provider}`;
       await db.insert(plugins).values({ id: pluginId, pluginKey, packageName: `@paperclipai/${provider}`, version: "1.0.0", apiVersion: 1,
         categories: ["automation"], status: "ready", manifestJson: {
-          id: pluginKey, apiVersion: 1, version: "1.0.0", displayName: "Inspection fixture", description: "Synthetic inspection provider", author: "Paperclip",
+          id: pluginKey, apiVersion: 1, version: "1.0.0", displayName: "Inspection fixture", description: "Synthetic inspection provider", author: "Crewdeck",
           categories: ["automation"], capabilities: ["environment.drivers.register"], entrypoints: { worker: "dist/worker.js" },
           environmentDrivers: [{ driverKey: provider, kind: "sandbox_provider", displayName: "Inspection fixture",
             configSchema: { type: "object", properties: { apiKey: { type: "string", format: "secret-ref" } } } }],

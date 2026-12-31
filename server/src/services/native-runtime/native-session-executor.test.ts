@@ -826,7 +826,7 @@ describe("remote controller restart adoption", () => {
       await rm(stateBase, { recursive: true, force: true });
     }
   });
-  it("answers a local run's held Paperclip tool calls after a restart (restart chaos t101)", async () => {
+  it("answers a local run's held Crewdeck tool calls after a restart (restart chaos t101)", async () => {
     state.createBackend.mockClear();
     state.createTransport.mockClear();
     await createRunnerdBackend({ db: leaseDb(execution), execution, runnerInstanceId: "runner" });
@@ -17957,7 +17957,7 @@ describe("runnerd provider runtime wiring", () => {
       cleanup,
     });
     state.renderNativeRunnerStagedAttachmentPrompt.mockReturnValueOnce(
-      "Paperclip native attachment access: staged.",
+      "Crewdeck native attachment access: staged.",
     );
     state.execute.mockReset().mockResolvedValueOnce({
       result: { summary: "completed" },
@@ -22572,7 +22572,7 @@ describe("runnerd provider runtime wiring", () => {
   });
 
   it.each([
-    ["the source sandbox was destroyed by Paperclip", "destroyed", "matching", false, true],
+    ["the source sandbox was destroyed by Crewdeck", "destroyed", "matching", false, true],
     ["the source sandbox was only stopped", "stopped", "matching", false, false],
     ["the source stamp names another backup", "destroyed", "foreign", false, false],
     ["provider work followed the backup", "destroyed", "matching", true, false],

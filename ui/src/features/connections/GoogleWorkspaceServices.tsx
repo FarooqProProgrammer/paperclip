@@ -102,7 +102,7 @@ export function GoogleWorkspaceServicesDialog(props: DialogProps) {
 
 function DataUseDisclosure({ selection }: { selection: GoogleWorkspaceServiceSelection }) {
   const { access, use } = googleWorkspaceDataUseDisclosure(selection);
-  return <section aria-label="How Paperclip uses your Google data" className="space-y-3 text-sm">
+  return <section aria-label="How Crewdeck uses your Google data" className="space-y-3 text-sm">
     <div className="space-y-1">
       <h3 className="font-medium">What agents can do</h3>
       <ul className="list-disc space-y-1 pl-5 text-muted-foreground">{access.map(line => <li key={line}>{line}</li>)}</ul>

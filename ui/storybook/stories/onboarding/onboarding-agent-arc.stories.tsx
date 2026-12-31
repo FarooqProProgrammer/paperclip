@@ -644,7 +644,7 @@ function installCodexPlatformFixture(outcome: CodexPlatformFixtureOutcome) {
         defaultRunner: qualified && outcome === "native" ? "paperclip" : "legacy",
         supportedRunners: qualified && outcome === "native" ? ["paperclip", "legacy"] : ["legacy"],
       } : adapter);
-      return Response.json([...adapters, { type: "paperclip_runner", loaded: true, disabled: false, source: "builtin", label: "Paperclip Runner", modelsCount: 0 }]);
+      return Response.json([...adapters, { type: "paperclip_runner", loaded: true, disabled: false, source: "builtin", label: "Crewdeck Runner", modelsCount: 0 }]);
     }
     if (url.pathname === "/api/environments/environment-storybook-sandbox/probe" && method === "POST") {
       receipt.calls.push("platform");

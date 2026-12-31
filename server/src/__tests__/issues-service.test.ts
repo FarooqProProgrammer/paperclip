@@ -67,7 +67,7 @@ const describeEmbeddedPostgres = embeddedPostgresSupport.supported ? describe : 
 async function seedIssueCompany(db: ReturnType<typeof createDb>, companyId: string) {
   await db.insert(companies).values({
     id: companyId,
-    name: "Paperclip",
+    name: "Crewdeck",
     issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
     requireBoardApprovalForNewAgents: false,
   });
@@ -139,7 +139,7 @@ describeEmbeddedPostgres("issueService run attachment artifacts", () => {
     const runId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: "ART",
       requireBoardApprovalForNewAgents: false,
     });
@@ -1880,7 +1880,7 @@ describeEmbeddedPostgres("issueService.list participantAgentId", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: "PC1A2",
       requireBoardApprovalForNewAgents: false,
     });
@@ -3996,8 +3996,8 @@ describeEmbeddedPostgres("issueService.create workspace inheritance", () => {
     await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });
 
     await db.insert(projects).values([
-      { id: parentProjectId, companyId, name: "Paperclip App", status: "in_progress" },
-      { id: targetProjectId, companyId, name: "Paperclip ID", status: "in_progress" },
+      { id: parentProjectId, companyId, name: "Crewdeck App", status: "in_progress" },
+      { id: targetProjectId, companyId, name: "Crewdeck ID", status: "in_progress" },
     ]);
 
     await db.insert(projectWorkspaces).values([
@@ -4032,7 +4032,7 @@ describeEmbeddedPostgres("issueService.create workspace inheritance", () => {
     });
 
     const { issue: child } = await svc.createChild(parentIssueId, {
-      title: "Implement the Paperclip ID connect broker",
+      title: "Implement the Crewdeck ID connect broker",
       status: "todo",
       priority: "medium",
       projectId: targetProjectId,
@@ -4095,7 +4095,7 @@ describeEmbeddedPostgres("issueService.create workspace inheritance", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -5095,8 +5095,8 @@ describeEmbeddedPostgres("issueService.create workspace inheritance", () => {
     await instanceSettingsService(db).updateExperimental({ enableIsolatedWorkspaces: true });
 
     await db.insert(projects).values([
-      { id: parentProjectId, companyId, name: "Paperclip App", status: "in_progress" },
-      { id: targetProjectId, companyId, name: "Paperclip ID", status: "in_progress" },
+      { id: parentProjectId, companyId, name: "Crewdeck App", status: "in_progress" },
+      { id: targetProjectId, companyId, name: "Crewdeck ID", status: "in_progress" },
     ]);
 
     await db.insert(projectWorkspaces).values([
@@ -5144,7 +5144,7 @@ describeEmbeddedPostgres("issueService.create workspace inheritance", () => {
     const child = await svc.create(companyId, {
       parentId: parentIssueId,
       projectId: targetProjectId,
-      title: "Implement the Paperclip ID connect broker",
+      title: "Implement the Crewdeck ID connect broker",
     });
 
     expect(child.parentId).toBe(parentIssueId);
@@ -5555,7 +5555,7 @@ describeEmbeddedPostgres("issueService.findMentionedProjectIds", () => {
     await db.insert(companies).values([
       {
         id: companyId,
-        name: "Paperclip",
+        name: "Crewdeck",
         issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
         requireBoardApprovalForNewAgents: false,
       },

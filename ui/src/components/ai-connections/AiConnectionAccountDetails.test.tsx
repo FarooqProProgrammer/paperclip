@@ -71,7 +71,7 @@ async function render(value = account, selectedGrant = grant, completePanel = fa
 }
 const identityCalls = () => fetchMock.mock.calls.filter(([url]) => url.includes("/identity?"));
 
-it("shows the provider email and organization separately from the Paperclip owner", async () => {
+it("shows the provider email and organization separately from the Crewdeck owner", async () => {
   await render();
   expect(host.textContent).toContain("avery@example.test");
   expect(host.textContent).toContain("Example team");
@@ -89,7 +89,7 @@ it.each(["Example business", "Personal workspace"])("shows the selected OpenAI w
   expect(identityCalls()).toHaveLength(1);
 });
 
-it("explains an unavailable OpenAI workspace without guessing from the email or Paperclip access", async () => {
+it("explains an unavailable OpenAI workspace without guessing from the email or Crewdeck access", async () => {
   observation = { ...known, status: "unavailable", accountLabel: null, organizationLabel: null,
     errorCode: "invalid_response", message: "OpenAI did not return the selected workspace name." };
   await render({ ...account, provider: "openai", accountLabel: "avery@example.test" });

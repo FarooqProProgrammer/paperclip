@@ -14,7 +14,7 @@ const SYSTEM_BROWSERS = [
 
 export class BrowserUnavailableError extends Error {
   constructor() {
-    super("No Chromium found on the Paperclip server. Install it with: npx playwright install chromium");
+    super("No Chromium found on the Crewdeck server. Install it with: npx playwright install chromium");
   }
 }
 

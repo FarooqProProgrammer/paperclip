@@ -285,7 +285,7 @@ describe("a superseded run whose workspace export failed", () => {
     expect(await notices(f)).toEqual([]);
   }, 60_000);
 
-  it("continues from the last save when Paperclip's own stop finds the sandbox already gone", async () => {
+  it("continues from the last save when Crewdeck's own stop finds the sandbox already gone", async () => {
     const f = await supersededExport("never_requested");
     await endedAgo(f, 2 * 60 * 60_000);
     await checkThroughProjectionWorker(f);

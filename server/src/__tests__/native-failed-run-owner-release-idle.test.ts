@@ -32,7 +32,7 @@ describeIssueRecovery("failed native runs held by an unverifiable foreign contro
         fingerprint: `native-controller-space:${runId}:${"0".repeat(64)}`, attemptCount: 0, outcome: "restored",
         resolutionNote: "source_terminal", resolvedAt: new Date(leaseExpiresAt.getTime() - 60_000),
         evidence: { runId, reason: "controller_process_space_unverified", executorStopEvidence: "unverified" },
-        nextAction: "The server running this task restarted. Paperclip continues the task in a fresh run from its saved work shortly." });
+        nextAction: "The server running this task restarted. Crewdeck continues the task in a fresh run from its saved work shortly." });
     }
     return { issueId, runId };
   }

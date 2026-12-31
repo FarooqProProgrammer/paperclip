@@ -635,7 +635,7 @@ export function instanceSettingsService(db: Db, options: InstanceSettingsService
         // Retired always-on keys are ignored on read, so an old client's write must not be rejected.
         if (key === "enablePublicMcp") continue;
         if (enabled && patch[key as ManagedExperimentalFeatureKey] === false) {
-          throw forbidden(`${key} is enabled by Paperclip Cloud and cannot be disabled on this instance`, {
+          throw forbidden(`${key} is enabled by Crewdeck Cloud and cannot be disabled on this instance`, {
             code: "settings_operator_managed",
           });
         }

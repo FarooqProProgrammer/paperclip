@@ -20,7 +20,7 @@ describe("stranded recovery notice seeds", () => {
   it("says what happened and the one thing to do, with no internal words (the UI recognizes this wording)", () => {
     for (const seed of [buildImmediateExecutionPathRecoveryNoticeSeed({ status: "todo" }),
       buildNoRunningExecutionNoticeSeed({ status: "in_progress", attempts: 3 })]) {
-      expect(seed.body).toMatch(/^Paperclip tried to (start|continue) this task again, but it still could not (start|continue)\b/);
+      expect(seed.body).toMatch(/^Crewdeck tried to (start|continue) this task again, but it still could not (start|continue)\b/);
       expect(seed.body).toContain("Press Retry");
       expect(seed.body).not.toMatch(/execution path|intervention|`blocked`|`todo`|`in_progress`|issue|board operator|inspect|repair/i);
     }
@@ -411,6 +411,6 @@ it("never tells a person to press Retry when the task offers no Retry", () => {
       retryOffered: false });
     expect(withheld.body).not.toMatch(/retry/i);
     expect(JSON.stringify(allRows(withheld.metadata))).not.toMatch(/retry/i);
-    expect(withheld.body).toContain("Paperclip is holding this task until its saved work is settled.");
+    expect(withheld.body).toContain("Crewdeck is holding this task until its saved work is settled.");
   }
 });

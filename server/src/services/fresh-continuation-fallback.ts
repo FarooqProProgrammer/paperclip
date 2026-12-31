@@ -166,7 +166,7 @@ async function unverifiedActions(tx: Db, run: typeof heartbeatRuns.$inferSelect)
   const names = new Set<string>();
   for (const receipt of Object.values(object(object(run.resultJson).apiToolReceipts)).map(object)) {
     if (receipt.state !== "completed" || object(receipt.result).outcome === "unknown")
-      names.add(typeof receipt.toolName === "string" ? receipt.toolName : "a Paperclip API call");
+      names.add(typeof receipt.toolName === "string" ? receipt.toolName : "a Crewdeck API call");
   }
   const rows = await tx.select({ toolName: toolInvocations.toolName }).from(toolInvocations).where(and(
     eq(toolInvocations.companyId, run.companyId), eq(toolInvocations.runId, run.id),
@@ -247,7 +247,7 @@ export function freshContinuationNote(input: { runId: string; unverified: string
   return `The previous attempt (run ${input.runId}) was cut off before it finished. ${files}${read}${edited}${existing} ${actions} ${guidance}`;
 }
 
-const USER_TEXT = "The previous run was cut off. Paperclip continues the task in a fresh run from its last saved work.";
+const USER_TEXT = "The previous run was cut off. Crewdeck continues the task in a fresh run from its last saved work.";
 
 /** Abandons the source run's remote workspace epoch when it still owns it. */
 async function fenceSourceWorkspace(tx: Db, run: typeof heartbeatRuns.$inferSelect) {
@@ -602,7 +602,7 @@ export async function continueFreshInTransaction(tx: Db, input: Input): Promise<
     providerStopProof: isolation === "writer_ended" ? "writer_ended" : "isolated",
     actionOutcome: "mixed", outcomeEvidence: note,
     workspaceRepairEvidence: fenced
-      ? `Paperclip abandoned unverified workspace epoch ${fenced.abandonedEpoch} of run ${run.id}; the continuation restores `
+      ? `Crewdeck abandoned unverified workspace epoch ${fenced.abandonedEpoch} of run ${run.id}; the continuation restores `
         + `${fenced.snapshotId ? `committed snapshot ${fenced.snapshotId}` : "the workspace source"} into a new root.`
       : isolation === "fresh_isolated_workspace"
         ? `The previous writer of run ${run.id} is not proven stopped, so the continuation starts in a new isolated workspace; no unverified files are applied.`

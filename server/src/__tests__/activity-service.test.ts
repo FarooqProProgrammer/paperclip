@@ -126,7 +126,7 @@ describeEmbeddedPostgres("activity service", () => {
     ]);
     const named = await activityService(db).withActorNames(await activityService(db).list({ companyId }));
     expect(Object.fromEntries(named.map(row => [row.actorId, row.actorName]))).toEqual({
-      "local-board": "Board", [userId]: "Sam Rivera", [agentId]: "Morgan", system: "Paperclip", "external-agent": "An agent",
+      "local-board": "Board", [userId]: "Sam Rivera", [agentId]: "Morgan", system: "Crewdeck", "external-agent": "An agent",
     });
     await db.delete(authUsers).where(eq(authUsers.id, userId));
   });
@@ -173,11 +173,11 @@ describeEmbeddedPostgres("activity service", () => {
     const byId = new Map(rows.map(row => [row.runId, row.retriedBy]));
     expect(byId.get(failedRunId)).toBeNull();
     expect(byId.get(boardRetryId)).toEqual({ kind: "person", personName: "Board",
-      summary: "Board pressed Retry on the failed run. Paperclip did not retry it automatically." });
+      summary: "Board pressed Retry on the failed run. Crewdeck did not retry it automatically." });
     expect(byId.get(memberRetryId)).toEqual({ kind: "person", personName: "Sam Rivera",
-      summary: "Sam Rivera pressed Retry on the failed run. Paperclip did not retry it automatically." });
+      summary: "Sam Rivera pressed Retry on the failed run. Crewdeck did not retry it automatically." });
     expect(byId.get(autoRetryId)).toEqual({ kind: "automatic",
-      summary: "Paperclip retried the failed run automatically; no person pressed Retry." });
+      summary: "Crewdeck retried the failed run automatically; no person pressed Retry." });
     expect(byId.get(inheritedRetryId)).toMatchObject({ kind: "automatic" });
     expect(byId.get(unknownRetryId)).toBeNull();
     expect(JSON.stringify([...byId.values()])).not.toMatch(/local-board|member-/);
@@ -189,7 +189,7 @@ describeEmbeddedPostgres("activity service", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -281,7 +281,7 @@ describeEmbeddedPostgres("activity service", () => {
     const companyId = randomUUID(), agentId = randomUUID(), issueId = randomUUID();
     const acceptedRunId = randomUUID(), unacceptedRunId = randomUUID(), retryRunId = randomUUID();
     const taken = [randomUUID(), randomUUID()], editedAfterSeal = randomUUID();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip",
+    await db.insert(companies).values({ id: companyId, name: "Crewdeck",
       issuePrefix: `F${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`, requireBoardApprovalForNewAgents: false });
     await db.insert(agents).values({ id: agentId, companyId, name: "Runner", role: "engineer", status: "running",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });
@@ -325,7 +325,7 @@ describeEmbeddedPostgres("activity service", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -511,7 +511,7 @@ describeEmbeddedPostgres("activity service", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -607,7 +607,7 @@ describeEmbeddedPostgres("activity service", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });
@@ -734,7 +734,7 @@ describeEmbeddedPostgres("activity service", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: `T${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false,
     });

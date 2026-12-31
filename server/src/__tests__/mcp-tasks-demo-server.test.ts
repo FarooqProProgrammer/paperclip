@@ -118,7 +118,7 @@ const support = await getEmbeddedPostgresTestSupport();
     expect((await rows())[0]).toMatchObject({ status: "completed" });
   });
 
-  it("slow_report: outlives the timeout and a Paperclip restart, then is delivered once without starting again", async () => {
+  it("slow_report: outlives the timeout and a Crewdeck restart, then is delivered once without starting again", async () => {
     const ctx = await setup();
     const before = starts("slow_report");
     await expect(ctx.call("slow_report", { topic: "restart", seconds: 60 }, 400)).rejects.toMatchObject({ reasonCode: "provider_task_pending" });

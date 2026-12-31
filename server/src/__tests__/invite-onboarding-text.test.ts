@@ -39,15 +39,15 @@ describe("buildInviteOnboardingTextDocument", () => {
       allowedHostnames: [],
     });
 
-    expect(text).toContain("Paperclip Agent Onboarding");
+    expect(text).toContain("Crewdeck Agent Onboarding");
     expect(text).toContain("use your existing Slack connection");
     expect(text).toContain("Setup or test restrictions apply only to their stated scope");
-    expect(text).toContain("Never use another Paperclip connection or identity to bypass a denial");
+    expect(text).toContain("Never use another Crewdeck connection or identity to bypass a denial");
     expect(text).toContain("/api/invites/token-123/accept");
     expect(text).toContain("/api/join-requests/{requestId}/claim-api-key");
     expect(text).toContain("/api/invites/token-123/onboarding.txt");
     expect(text).toContain("/api/invites/token-123/skills/paperclip");
-    expect(text).toContain("Suggested Paperclip base URLs to try");
+    expect(text).toContain("Suggested Crewdeck base URLs to try");
     expect(text).toContain("http://localhost:3100");
     expect(text).toContain("host.docker.internal");
     expect(text).toContain("paperclipApiUrl");
@@ -60,7 +60,7 @@ describe("buildInviteOnboardingTextDocument", () => {
     expect(text).toContain("The response body includes the full token exactly once");
     expect(text).toContain("Do not persist displayed previews containing literal ... or [redacted]");
     expect(text).toContain("Use your runtime's normal skill or instruction installation path.");
-    expect(text).toContain("Decide which Paperclip adapter type matches your runtime.");
+    expect(text).toContain("Decide which Crewdeck adapter type matches your runtime.");
   });
 
   it("includes loopback diagnostics for authenticated/private onboarding", () => {

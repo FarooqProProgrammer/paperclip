@@ -19,24 +19,24 @@ export function googleAccessRemovalNotice(
 ): GoogleAccessRemovalNotice | null {
   if (providerAccess?.provider !== "google") return null;
   if (providerAccess.result === "ended") {
-    return { tone: "success", body: "Paperclip's access to this Google account was also ended at Google." };
+    return { tone: "success", body: "Crewdeck's access to this Google account was also ended at Google." };
   }
   if (providerAccess.result === "ended_unconfirmed") {
     return {
       tone: "info",
-      body: "Paperclip's access was ended at Google. If more than one Google account was connected here, check your Google account's third-party connections to be sure.",
+      body: "Crewdeck's access was ended at Google. If more than one Google account was connected here, check your Google account's third-party connections to be sure.",
       action: openGoogleAccountConnections,
     };
   }
   if (providerAccess.result === "other_connections_remain") {
     return {
       tone: "success",
-      body: "Other Paperclip connections still use this Google account, so Google keeps Paperclip's access until you remove those too.",
+      body: "Other Crewdeck connections still use this Google account, so Google keeps Crewdeck's access until you remove those too.",
     };
   }
   return {
     tone: "warn",
-    body: "Paperclip removed the connection but couldn't end its access at Google. You can remove Paperclip from your Google account's third-party connections.",
+    body: "Crewdeck removed the connection but couldn't end its access at Google. You can remove Crewdeck from your Google account's third-party connections.",
     action: openGoogleAccountConnections,
   };
 }

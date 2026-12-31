@@ -95,7 +95,7 @@ export function googleWorkspaceRestTransportGaps(
 }
 
 function restService(service: GoogleWorkspaceService): GoogleWorkspaceRestService {
-  if (!isGoogleWorkspaceRestService(service)) throw new Error(`Google Workspace ${service} has no Paperclip REST tools`);
+  if (!isGoogleWorkspaceRestService(service)) throw new Error(`Google Workspace ${service} has no Crewdeck REST tools`);
   return service;
 }
 

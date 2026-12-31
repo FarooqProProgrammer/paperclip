@@ -14,7 +14,7 @@ export const issue = createIssue({
 
 export const handoffBody = `# Instance sleep: engineering handoff
 
-Paperclip should release idle database connections and let inactive instances sleep without losing scheduled work, incoming events, accounting, or recovery.
+Crewdeck should release idle database connections and let inactive instances sleep without losing scheduled work, incoming events, accounting, or recovery.
 
 ## Start here
 

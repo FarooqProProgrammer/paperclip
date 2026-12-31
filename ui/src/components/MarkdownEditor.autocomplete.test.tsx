@@ -11,7 +11,7 @@ import type { SlashCommandOption } from "../context/EditorAutocompleteContext";
 const mentions: MentionOption[] = [
   { id: "agent:ada", kind: "agent", agentId: "ada", name: "Ada" },
   { id: "user:pat", kind: "user", userId: "pat", name: "Pat" },
-  { id: "project:paperclip", kind: "project", projectId: "paperclip", name: "Paperclip" },
+  { id: "project:paperclip", kind: "project", projectId: "paperclip", name: "Crewdeck" },
   { id: "issue:task", kind: "issue", issueIdentifier: "TST-123", name: "TST-123 Example task" },
 ];
 

@@ -184,7 +184,7 @@ describeEmbeddedPostgres("merged pull-request confirmation sweep", () => {
     const agentId = randomUUID();
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix: "MPR",
       requireBoardApprovalForNewAgents: false,
     });

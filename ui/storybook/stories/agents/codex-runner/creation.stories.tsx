@@ -26,7 +26,7 @@ function installCodexCreationFixture({ setupFailure = false, nativeRunnerEnabled
     if (url.pathname === "/api/adapters") {
       const response = await previous(input, init);
       const adapters = (await response.json()).map((adapter: { type: string }) => adapter.type === "codex_local" ? { ...adapter, supportedRunners: unqualifiedTarget ? ["legacy"] : ["paperclip", "legacy"], defaultRunner: unqualifiedTarget ? "legacy" : "paperclip" } : adapter);
-      return Response.json(nativeRunnerEnabled || unqualifiedTarget ? [...adapters, { type: "paperclip_runner", label: "Paperclip Runner", source: "builtin", loaded: true, disabled: false, modelsCount: 0 }] : adapters);
+      return Response.json(nativeRunnerEnabled || unqualifiedTarget ? [...adapters, { type: "paperclip_runner", label: "Crewdeck Runner", source: "builtin", loaded: true, disabled: false, modelsCount: 0 }] : adapters);
     }
     if (url.pathname.endsWith("/adapters/codex_local/models")) return Response.json(models);
     if (url.pathname.endsWith("/adapters/codex_local/test-environment")) {
@@ -34,7 +34,7 @@ function installCodexCreationFixture({ setupFailure = false, nativeRunnerEnabled
       const native = request.runner === "paperclip" || request.adapterType === "paperclip_runner"
         || (request.runner !== "legacy" && !unqualifiedTarget);
       return Response.json({ adapterType: native ? "paperclip_runner" : "codex_local", testedAt: new Date(0).toISOString(), status: setupFailure && native ? "fail" : "pass",
-        checks: setupFailure && native ? [{ code: "runner_missing", level: "error", message: "Paperclip Runner is missing from this environment.", hint: "Install the runner in the selected environment, then retry setup." }]
+        checks: setupFailure && native ? [{ code: "runner_missing", level: "error", message: "Crewdeck Runner is missing from this environment.", hint: "Install the runner in the selected environment, then retry setup." }]
           : [{ code: native ? "paperclip_runner_codex_hello_probe_passed" : "codex_hello_probe_passed", level: "info", message: "The selected runtime responded." }],
       });
     }
@@ -108,7 +108,7 @@ export const AutomaticLight: Story = { ...AutomaticCodex, globals: { theme: "lig
 export const LegacyMobile: Story = { ...ExplicitLegacy, globals: { viewport: { value: "mobile1", isRotated: false } } };
 export const SetupFailure: Story = { parameters: { codexCreationFixture: { setupFailure: true } }, play: async context => {
   await connectCodex(context);
-  await expect(await within(context.canvasElement).findByText("Paperclip Runner is missing from this environment.")).toBeVisible();
+  await expect(await within(context.canvasElement).findByText("Crewdeck Runner is missing from this environment.")).toBeVisible();
   await expectRunnerHidden(context);
 } };
 export const TaskReady: Story = {
@@ -131,9 +131,9 @@ export const ExperimentalNativeHarnesses: Story = {
     await userEvent.click(await dialog.findByRole("button", { name: "Choose adapter" }));
     await userEvent.click(await dialog.findByText("Advanced", { exact: true, selector: "summary" }));
     await userEvent.click(await dialog.findByRole("button", { name: "Experimental harness" }));
-    await expect(await dialog.findByRole("option", { name: "Grok Build (Paperclip Runner)" })).toBeVisible();
-    await expect(await dialog.findByRole("option", { name: "OpenCode (Paperclip Runner)" })).toBeVisible();
-    await userEvent.click(await dialog.findByRole("option", { name: "Claude Code (Paperclip Runner)" }));
+    await expect(await dialog.findByRole("option", { name: "Grok Build (Crewdeck Runner)" })).toBeVisible();
+    await expect(await dialog.findByRole("option", { name: "OpenCode (Crewdeck Runner)" })).toBeVisible();
+    await userEvent.click(await dialog.findByRole("option", { name: "Claude Code (Crewdeck Runner)" }));
     await expect(await dialog.findByRole("button", { name: "Experimental harness" })).toHaveTextContent("Claude Code");
     await expect(await dialog.findByRole("button", { name: "Configure agent" })).toBeEnabled();
   },

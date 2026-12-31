@@ -87,7 +87,7 @@ describeEmbeddedPostgres("a new run that meets a busy agent directory", () => {
   async function seedCompanyAndAgent() {
     const companyId = randomUUID(), agentId = randomUUID();
     const now = new Date();
-    await db.insert(companies).values({ id: companyId, name: "Paperclip", issuePrefix: `B${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+    await db.insert(companies).values({ id: companyId, name: "Crewdeck", issuePrefix: `B${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       requireBoardApprovalForNewAgents: false, defaultResponsibleUserId: "busy-directory-user" });
     await db.insert(authUsers).values({ id: "busy-directory-user", name: "Responsible user", email: "busy-directory@example.test",
       createdAt: now, updatedAt: now }).onConflictDoNothing();

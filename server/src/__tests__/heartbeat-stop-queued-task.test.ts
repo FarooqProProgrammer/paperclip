@@ -110,7 +110,7 @@ describeEmbeddedPostgres("Stop on a task whose run is still waiting in line", ()
     const companyId = randomUUID();
     const agentId = randomUUID();
     await db.insert(companies).values({
-      id: companyId, name: "Paperclip", issuePrefix: `S${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
+      id: companyId, name: "Crewdeck", issuePrefix: `S${companyId.replace(/-/g, "").slice(0, 6).toUpperCase()}`,
       defaultResponsibleUserId: "responsible-user", requireBoardApprovalForNewAgents: false,
     });
     await db.insert(authUsers).values({ id: "responsible-user", name: "Fixture user", email: "responsible-user@example.test",

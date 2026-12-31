@@ -68,7 +68,7 @@ describe("callGoogleWorkspaceRest", () => {
 
   it("refuses a service the REST tools do not implement", async () => {
     await expect(callGoogleWorkspaceRest({ service: "chat", toolName: "send_message", arguments: {}, maxResultBytes: 1_000_000, credentialHeaders: {}, fetch: vi.fn() }))
-      .rejects.toThrow("no Paperclip REST tools");
+      .rejects.toThrow("no Crewdeck REST tools");
   });
 });
 

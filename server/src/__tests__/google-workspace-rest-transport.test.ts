@@ -56,7 +56,7 @@ const MCP_TOOLS: Record<string, string[]> = {
 };
 
 const support = await getEmbeddedPostgresTestSupport();
-(support.supported ? describe : describe.skip)("Google Workspace tools on Paperclip's REST transport", () => {
+(support.supported ? describe : describe.skip)("Google Workspace tools on Crewdeck's REST transport", () => {
   let db: ReturnType<typeof createDb>;
   let database: Awaited<ReturnType<typeof startEmbeddedPostgresTestDatabase>>;
   const savedTransport = { ...GOOGLE_WORKSPACE_TOOL_TRANSPORT };

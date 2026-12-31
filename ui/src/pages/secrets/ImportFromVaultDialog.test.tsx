@@ -224,7 +224,7 @@ describe("ImportFromVaultDialog", () => {
     });
   });
 
-  it("shows secrets already in Paperclip as not selectable and explains conflicts", async () => {
+  it("shows secrets already in Crewdeck as not selectable and explains conflicts", async () => {
     mockSecretsApi.remoteImportPreview.mockResolvedValueOnce(
       makePreview([
         makeCandidate({
@@ -279,7 +279,7 @@ describe("ImportFromVaultDialog", () => {
     ) as HTMLButtonElement | null;
     expect(duplicateCheckbox?.getAttribute("data-disabled")).not.toBeNull();
 
-    expect(duplicateRow?.textContent).toContain("Already in Paperclip");
+    expect(duplicateRow?.textContent).toContain("Already in Crewdeck");
 
     // Clicking the row does not select it either.
     await act(async () => {
@@ -293,7 +293,7 @@ describe("ImportFromVaultDialog", () => {
     );
     expect(conflictRow?.getAttribute("data-row-state")).toBe("conflict");
     expect(conflictRow?.textContent).toContain("Name already in use");
-    expect(conflictRow?.textContent).not.toContain("Already in Paperclip");
+    expect(conflictRow?.textContent).not.toContain("Already in Crewdeck");
     // Raw references are never shown.
     expect(document.body.textContent).not.toContain("arn:aws");
 
@@ -302,7 +302,7 @@ describe("ImportFromVaultDialog", () => {
     });
   });
 
-  it("blocks import when a review row collides with an existing Paperclip secret", async () => {
+  it("blocks import when a review row collides with an existing Crewdeck secret", async () => {
     const conflictCandidate = makeCandidate({
       externalRef: "arn:aws:secretsmanager:us-east-1:1:secret:prod/openai-XYZ",
       remoteName: "prod/openai",
@@ -707,7 +707,7 @@ describe("ImportFromVaultDialog", () => {
     expect(mockSecretsApi.remoteImport).toHaveBeenCalledTimes(1);
     const summary = document.querySelector('[data-testid="result-summary"]');
     expect(summary?.textContent).toContain("1 imported.");
-    expect(summary?.textContent).toContain("1 already in Paperclip.");
+    expect(summary?.textContent).toContain("1 already in Crewdeck.");
     expect(summary?.textContent).toContain("1 could not be linked and is listed below.");
 
     // Only the failure stays in the list, with its reason.
@@ -830,7 +830,7 @@ describe("ImportFromVaultDialog", () => {
 
     const banner = document.querySelector('[data-testid="preview-error-banner"]');
     expect(banner).not.toBeNull();
-    expect(banner?.textContent).toContain("Paperclip couldn't load the secrets in this vault.");
+    expect(banner?.textContent).toContain("Crewdeck couldn't load the secrets in this vault.");
     expect(findButton((text) => text === "Try again")).toBeTruthy();
 
     await act(async () => {
@@ -871,7 +871,7 @@ describe("ImportFromVaultDialog", () => {
 
     const banner = document.querySelector('[data-testid="preview-error-banner"]');
     expect(banner).not.toBeNull();
-    expect(banner?.textContent).toContain("AWS denied access. Paperclip's role can't list the secrets in this vault.");
+    expect(banner?.textContent).toContain("AWS denied access. Crewdeck's role can't list the secrets in this vault.");
     expect(banner?.textContent).toContain("secretsmanager:ListSecrets");
     await click(findButton((text) => text === "Fix it in Vaults"));
     expect(onManageVaults).toHaveBeenCalledTimes(1);

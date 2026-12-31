@@ -232,7 +232,7 @@ const active: ExternalObjectResolveResult = { ok: true, snapshot: {
     clock(); const registry = pluginRegistryService(db);
     const manifest: PaperclipPluginManifestV1 = {
       id: `paperclip.refresh-${randomUUID()}`, apiVersion: 1, version: "1.0.0", displayName: "Refresh fixture",
-      description: "Simulated external object provider", author: "Paperclip", categories: ["connector"],
+      description: "Simulated external object provider", author: "Crewdeck", categories: ["connector"],
       capabilities: ["external.objects.detect", "external.objects.read"], entrypoints: { worker: "worker.js" },
       objectReferences: [{ providerKey: "tracker", displayName: "Tracker", objectTypes: ["ticket"], urlPatterns: ["https://example.com/:id"] }],
     };
@@ -271,7 +271,7 @@ const active: ExternalObjectResolveResult = { ok: true, snapshot: {
       clock(); const registry = pluginRegistryService(db);
       const manifest: PaperclipPluginManifestV1 = {
         id: `paperclip.selected-${randomUUID()}`, apiVersion: 1, version: "1.0.0", displayName: "Selected provider",
-        description: "Selected resolver fixture", author: "Paperclip", categories: ["connector"],
+        description: "Selected resolver fixture", author: "Crewdeck", categories: ["connector"],
         capabilities: ["external.objects.detect", "external.objects.read"], entrypoints: { worker: "worker.js" },
         objectReferences: [{ providerKey: "github", displayName: "GitHub", objectTypes: ["pull_request"], urlPatterns: ["https://github.com/:owner/:repo/pull/:id"] }],
       };

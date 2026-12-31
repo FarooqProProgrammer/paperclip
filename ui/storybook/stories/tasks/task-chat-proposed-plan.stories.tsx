@@ -79,7 +79,7 @@ const basePlanConfirmation = {
   issueId: ISSUE_ID,
   kind: "request_confirmation" as const,
   title: "Review plan revision 1",
-  summary: "Review the synchronized Paperclip plan.",
+  summary: "Review the synchronized Crewdeck plan.",
   status: "pending" as const,
   continuationPolicy: "wake_assignee" as const,
   sourceRunId: "run-plan-1",

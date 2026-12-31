@@ -411,7 +411,7 @@ describe("agent test-environment route", () => {
     } finally { probes.restore(); }
   });
 
-  it("keeps an explicit Paperclip Cursor test API-only despite a selected Computer", async () => {
+  it("keeps an explicit Crewdeck Cursor test API-only despite a selected Computer", async () => {
     const probes = await mockCursorSwitchProbes();
     const probe = probes.native;
     try {

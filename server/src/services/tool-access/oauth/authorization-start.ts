@@ -350,14 +350,14 @@ export function createOAuthAuthorizationStart(db: Db, dependencies: Dependencies
       const providerName = galleryEntry?.name ?? "Google Workspace";
       if (!paperclipCloudConnectorConsentAllowed(managedProfile.id)) {
         throw unprocessable(
-          `${providerName} can no longer be connected through Paperclip with these permissions. Connect Google Workspace, or set up ${providerName} with your own Google OAuth app.`,
+          `${providerName} can no longer be connected through Crewdeck with these permissions. Connect Google Workspace, or set up ${providerName} with your own Google OAuth app.`,
           { code: "paperclip_cloud_connector_scope_not_offered" },
         );
       }
       const cloudConnector = currentCloudConnector();
       if (!cloudConnector) {
         throw unprocessable(
-          `${providerName} connections through Paperclip are not available on this instance yet`,
+          `${providerName} connections through Crewdeck are not available on this instance yet`,
           {
             code: "paperclip_cloud_connector_unavailable",
           },

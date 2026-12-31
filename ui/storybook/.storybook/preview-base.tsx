@@ -533,7 +533,7 @@ function installStorybookApiFixtures() {
         },
         {
           type: "paperclip_runner",
-          label: "Paperclip Runner",
+          label: "Crewdeck Runner",
           source: "builtin",
           modelsCount: 0,
           loaded: true,
@@ -867,7 +867,7 @@ const preview: Preview = {
   ],
   globalTypes: {
     theme: {
-      description: "Paperclip color mode",
+      description: "Crewdeck color mode",
       defaultValue: "dark",
       toolbar: {
         title: "Theme",

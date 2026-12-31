@@ -12,14 +12,14 @@ describe("googleAccessRemovalNotice", () => {
   it("says access was ended at Google", () => {
     expect(googleAccessRemovalNotice({ provider: "google", result: "ended", outcomes: ["revoked"] })).toEqual({
       tone: "success",
-      body: "Paperclip's access to this Google account was also ended at Google.",
+      body: "Crewdeck's access to this Google account was also ended at Google.",
     });
   });
 
   it("says other connections keep Google access", () => {
     expect(googleAccessRemovalNotice({ provider: "google", result: "other_connections_remain", outcomes: ["other_connections_remain"] })).toEqual({
       tone: "success",
-      body: "Other Paperclip connections still use this Google account, so Google keeps Paperclip's access until you remove those too.",
+      body: "Other Crewdeck connections still use this Google account, so Google keeps Crewdeck's access until you remove those too.",
     });
   });
 
@@ -28,7 +28,7 @@ describe("googleAccessRemovalNotice", () => {
     vi.stubGlobal("window", { open });
     const notice = googleAccessRemovalNotice({ provider: "google", result: "not_ended", outcomes: ["revocation_not_available"] });
     expect(notice?.tone).toBe("warn");
-    expect(notice?.body).toBe("Paperclip removed the connection but couldn't end its access at Google. You can remove Paperclip from your Google account's third-party connections.");
+    expect(notice?.body).toBe("Crewdeck removed the connection but couldn't end its access at Google. You can remove Crewdeck from your Google account's third-party connections.");
     expect(notice?.body).not.toMatch(/revocation|broker|_/);
     notice?.action?.onClick?.();
     expect(open).toHaveBeenCalledWith(GOOGLE_THIRD_PARTY_ACCESS_URL, "_blank", "noopener,noreferrer");
@@ -37,7 +37,7 @@ describe("googleAccessRemovalNotice", () => {
   it("says access was ended but asks to check when the Google account cannot be confirmed", () => {
     const notice = googleAccessRemovalNotice({ provider: "google", result: "ended_unconfirmed", outcomes: ["other_connections_remain", "revoked"] });
     expect(notice?.tone).toBe("info");
-    expect(notice?.body).toBe("Paperclip's access was ended at Google. If more than one Google account was connected here, check your Google account's third-party connections to be sure.");
+    expect(notice?.body).toBe("Crewdeck's access was ended at Google. If more than one Google account was connected here, check your Google account's third-party connections to be sure.");
     expect(notice?.action?.label).toBe("Open Google account connections");
   });
 
@@ -45,6 +45,6 @@ describe("googleAccessRemovalNotice", () => {
     expect(connectionRemovalToast({ title: "Connection removed", body: "Removed.", providerAccess: undefined }))
       .toEqual({ title: "Connection removed", body: "Removed.", tone: "success" });
     expect(connectionRemovalToast({ title: "Connection removed", body: "Removed.", providerAccess: { provider: "google", result: "ended", outcomes: ["revoked"] } }))
-      .toEqual({ title: "Connection removed", body: "Removed. Paperclip's access to this Google account was also ended at Google.", tone: "success" });
+      .toEqual({ title: "Connection removed", body: "Removed. Crewdeck's access to this Google account was also ended at Google.", tone: "success" });
   });
 });

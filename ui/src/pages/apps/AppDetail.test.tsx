@@ -170,7 +170,7 @@ vi.mock("@/lib/router", () => ({
 vi.mock("@/context/CompanyContext", () => ({
   useCompany: () => ({
     selectedCompanyId: "company-1",
-    selectedCompany: { id: "company-1", name: "Paperclip" },
+    selectedCompany: { id: "company-1", name: "Crewdeck" },
   }),
 }));
 
@@ -749,14 +749,14 @@ describe("AppDetail", () => {
     const client = await renderAppDetail();
     expect(container.textContent).toContain("Which agents can use this connection?");
 
-    getConnectionMock.mockRejectedValue(new ApiError("Paperclip is restarting.", 503, { error: "tenant_app_unavailable" }));
+    getConnectionMock.mockRejectedValue(new ApiError("Crewdeck is restarting.", 503, { error: "tenant_app_unavailable" }));
     await act(async () => { await client.invalidateQueries({ queryKey: queryKeys.tools.connection("conn-1") }); });
     await flushReact();
 
     expect(container.textContent).toContain("GitHub");
     expect(container.textContent).toContain("Which agents can use this connection?");
     expect(container.querySelector('[data-query-view="error"]')).toBeNull();
-    expect(container.textContent).not.toContain("Paperclip is restarting.");
+    expect(container.textContent).not.toContain("Crewdeck is restarting.");
     expect(container.textContent).not.toContain("tenant_app_unavailable");
   });
 
@@ -1657,7 +1657,7 @@ describe("AppDetail", () => {
 
   it("links a failed GitHub refresh to the suspended installation's settings", async () => {
     mockParams.tab = "permissions";
-    const message = "The Paperclip GitHub installation is suspended. Unsuspend it on GitHub before refreshing access.";
+    const message = "The Crewdeck GitHub installation is suspended. Unsuspend it on GitHub before refreshing access.";
     getConnectionMock.mockResolvedValue(connection({
       authKind: "oauth", healthStatus: "error", requiresReauthorization: false, healthMessage: message,
     }));
@@ -2289,7 +2289,7 @@ describe("AppDetail", () => {
       await act(async () => { bodyButton(label)?.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
       await flushReact();
     }
-    const disclosure = () => document.body.querySelector('[aria-label="How Paperclip uses your Google data"]');
+    const disclosure = () => document.body.querySelector('[aria-label="How Crewdeck uses your Google data"]');
 
     it("reconnects an expired shared account only after the picker, with the saved services", async () => {
       mockParams.tab = "permissions";
@@ -2343,7 +2343,7 @@ describe("AppDetail", () => {
       expect(startOAuthMock).not.toHaveBeenCalled();
       await act(async () => { document.body.querySelector<HTMLElement>("#workspace-service-gmail")?.dispatchEvent(new MouseEvent("click", { bubbles: true })); });
       await flushReact();
-      expect(disclosure()?.textContent).toContain("Gmail: agents can read and search your email, and create drafts. Google's permission screen also mentions sending email; Paperclip does not send email.");
+      expect(disclosure()?.textContent).toContain("Gmail: agents can read and search your email, and create drafts. Google's permission screen also mentions sending email; Crewdeck does not send email.");
       await clickBody("Continue");
       expect(startOAuthMock).toHaveBeenCalledWith("conn-1", { workspaceServices: { gmail: "write" } });
     });

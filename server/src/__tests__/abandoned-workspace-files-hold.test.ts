@@ -77,14 +77,14 @@ describe.skipIf(!support.supported)("sandbox that holds files from an abandoned 
     await db.insert(agents).values({ id: agentId, companyId, name: "Coder", role: "engineer", status: "active",
       adapterType: "paperclip_runner", adapterConfig: {}, runtimeConfig: {}, permissions: {} });
     await db.insert(issues).values({ id: issueId, companyId, title: "Repair", status: "in_progress", assigneeAgentId: agentId });
-    await db.insert(environments).values({ id: environmentId, name: "Paperclip Sandbox", driver: "sandbox", status: "active",
+    await db.insert(environments).values({ id: environmentId, name: "Crewdeck Sandbox", driver: "sandbox", status: "active",
       config: providerConfig });
     await db.insert(plugins).values({
       id: pluginId, pluginKey: "acme.hold-provider", packageName: "@acme/hold-provider",
       version: "1.0.0", apiVersion: 1, categories: ["automation"], status: "ready", installOrder: 1, updatedAt: new Date(),
       manifestJson: {
         id: "acme.hold-provider", apiVersion: 1, version: "1.0.0", displayName: "Hold Provider",
-        description: "Test provider", author: "Paperclip", categories: ["automation"],
+        description: "Test provider", author: "Crewdeck", categories: ["automation"],
         capabilities: ["environment.drivers.register"], entrypoints: { worker: "dist/worker.js" },
         environmentDrivers: [{ driverKey: "fake-plugin", kind: "sandbox_provider", displayName: "Fake Plugin",
           supportsReusableLeases: true,
@@ -99,7 +99,7 @@ describe.skipIf(!support.supported)("sandbox that holds files from an abandoned 
       { id: abandonedRunId, companyId, agentId, issueId, invocationSource: "assignment", status: "running" },
       { id: runId, companyId, agentId, issueId, invocationSource: "assignment", status: "running" },
     ]);
-    const environment: Environment = { id: environmentId, name: "Paperclip Sandbox", description: null, driver: "sandbox",
+    const environment: Environment = { id: environmentId, name: "Crewdeck Sandbox", description: null, driver: "sandbox",
       status: "active", config: providerConfig, envVars: {}, metadata: null, createdAt: new Date(), updatedAt: new Date() };
     const priming = environmentRuntimeService(db, { pluginWorkerManager: {
       isRunning: () => true,

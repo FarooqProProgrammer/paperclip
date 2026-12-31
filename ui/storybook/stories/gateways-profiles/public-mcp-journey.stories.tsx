@@ -24,7 +24,7 @@ const meta = {
   component: ConnectionJourney,
   parameters: {
     layout: "fullscreen", initialEntries: ["/PAP/apps"], fixture: { empty: true },
-    docs: { description: { component: "Begin inside Paperclip. Open Assistant Connection (MCP), then choose your assistant. These are production pages in the real app shell; API responses are fixtures. Follow the displayed commands in a live instance to launch browser sign-in and consent. Storybook does not run a terminal, grant access, or simulate a successful OpenCode conversation. Consent states have their own stories. The Connected checkpoint represents returning after a real grant, not clicking a mock connect button." } },
+    docs: { description: { component: "Begin inside Crewdeck. Open Assistant Connection (MCP), then choose your assistant. These are production pages in the real app shell; API responses are fixtures. Follow the displayed commands in a live instance to launch browser sign-in and consent. Storybook does not run a terminal, grant access, or simulate a successful OpenCode conversation. Consent states have their own stories. The Connected checkpoint represents returning after a real grant, not clicking a mock connect button." } },
     paperclip: {
       "capabilities": [
         "gateways-profiles/client-connect"
@@ -44,7 +44,7 @@ export const OpenCodeSetup: Story = { parameters: { initialEntries: ["/PAP/apps/
 export const CodexSetup: Story = { ...OpenCodeSetup, args: { assistant: "codex" } };
 export const ClaudeSetup: Story = { ...OpenCodeSetup, args: { assistant: "claude" } };
 export const Connected: Story = { parameters: { initialEntries: ["/PAP/apps/assistant-connection"], fixture: { empty: false, connections: [
-  { id: "opencode", companyId: "company-storybook", companyName: "Paperclip", clientName: "OpenCode", user: connectedUser, scopes: ["paperclip:read", "paperclip:write", "offline_access"], createdAt: "2026-10-05T12:00:00Z", revokedAt: null },
+  { id: "opencode", companyId: "company-storybook", companyName: "Crewdeck", clientName: "OpenCode", user: connectedUser, scopes: ["paperclip:read", "paperclip:write", "offline_access"], createdAt: "2026-10-05T12:00:00Z", revokedAt: null },
   { id: "other-org", companyId: "another-company", companyName: "Other organization", clientName: "Private other client", scopes: ["paperclip:read"], createdAt: "2026-10-05T12:00:00Z", revokedAt: null },
 ] } } };
 export const Unavailable: Story = { parameters: { initialEntries: ["/PAP/apps/assistant-connection"], fixture: { unavailable: true } } };
@@ -71,6 +71,6 @@ export const ManualSetup: Story = { ...OpenCodeSetup, play: async ({ canvasEleme
 export const RevokeConnection: Story = { ...Connected, play: async ({ canvasElement }) => {
   const c = within(canvasElement);
   await userEvent.click(await c.findByRole("button", { name: "Revoke Dotta’s OpenCode connection" }));
-  await expect(await c.findByText("No assistants connected to Paperclip Storybook yet.")).toBeVisible();
+  await expect(await c.findByText("No assistants connected to Crewdeck Storybook yet.")).toBeVisible();
   await expect(c.queryByText("Dotta’s OpenCode connection")).not.toBeInTheDocument();
 } };

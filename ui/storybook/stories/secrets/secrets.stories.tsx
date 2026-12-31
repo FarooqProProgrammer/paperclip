@@ -156,7 +156,7 @@ const meta: Meta = {
       ],
       "implementation": "production",
       "boundary": "fixtures",
-      "notes": "The shipped Secrets page on fixture data: team secrets with who provides and who uses them, folders, the collapsed Managed by Paperclip section, the New secret dialog, the details panel and the Vaults tab. Nothing is stored, encrypted or delivered; agent access, vault health and import are covered by tests and need a live instance to prove."
+      "notes": "The shipped Secrets page on fixture data: team secrets with who provides and who uses them, folders, the collapsed Managed by Crewdeck section, the New secret dialog, the details panel and the Vaults tab. Nothing is stored, encrypted or delivered; agent access, vault health and import are covered by tests and need a live instance to prove."
     },
   },
 };
@@ -203,7 +203,7 @@ export const ManagedByPaperclip: Story = {
     const canvas = within(canvasElement);
     const section = within(await canvas.findByTestId("managed-secrets"));
     await expect(canvas.queryByText("Slack bot token")).not.toBeInTheDocument();
-    await userEvent.click(section.getByRole("button", { name: /Managed by Paperclip/ }));
+    await userEvent.click(section.getByRole("button", { name: /Managed by Crewdeck/ }));
     await userEvent.click(section.getByRole("button", { name: /Chat channels/ }));
     await expect((await section.findAllByText("Slack bot token")).length).toBeGreaterThan(0);
   },

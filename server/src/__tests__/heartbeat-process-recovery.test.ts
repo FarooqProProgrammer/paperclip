@@ -545,7 +545,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
   ) {
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix,
       defaultResponsibleUserId: "responsible-user",
       requireBoardApprovalForNewAgents: false,
@@ -1435,7 +1435,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
 
     await db.insert(companies).values({
       id: companyId,
-      name: "Paperclip",
+      name: "Crewdeck",
       issuePrefix,
       requireBoardApprovalForNewAgents: false,
     });
@@ -5418,7 +5418,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     await heartbeat.drainActiveRunExecutions();
   });
 
-  it("suspends native Paperclip Runner ownership on graceful restart without cancelling or creating a retry run", async () => {
+  it("suspends native Crewdeck Runner ownership on graceful restart without cancelling or creating a retry run", async () => {
     const { agentId, runId, issueId, wakeupRequestId } = await seedRunFixture({
       adapterType: "paperclip_runner",
       agentStatus: "running",
@@ -6069,7 +6069,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
         displayName: "Kubernetes Sandbox Provider",
         description:
           "Test Kubernetes sandbox provider whose worker is mid-restart",
-        author: "Paperclip",
+        author: "Crewdeck",
         categories: ["automation"],
         capabilities: ["environment.drivers.register"],
         entrypoints: { worker: "dist/worker.js" },
@@ -6342,7 +6342,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
         expect(waiting).toMatchObject({ status: "in_progress", executionRunId: fastRetriesSpent[3]!.id });
         expect(await taskInterruptionPresentation(db, waiting!)).toMatchObject({ state: "working", responsibility: "system",
           canRetry: false, retryWait: { reason: ENVIRONMENT_PROVIDER_WAIT_RETRY_REASON,
-            message: expect.stringMatching(/^Waiting for .+ to come back\. Paperclip continues this task automatically when it does\.$/) } });
+            message: expect.stringMatching(/^Waiting for .+ to come back\. Crewdeck continues this task automatically when it does\.$/) } });
         expect((await selectRecoveryActionsForIssue(issueId)).filter(action => action.status === "active")).toEqual([]);
 
         await promoteLatestScheduledRetry(heartbeat, agentId);
@@ -6703,7 +6703,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
         version: "1.0.0",
         displayName: "Kubernetes Sandbox Provider",
         description: "Test Kubernetes sandbox provider stuck in error",
-        author: "Paperclip",
+        author: "Crewdeck",
         categories: ["automation"],
         capabilities: ["environment.drivers.register"],
         entrypoints: { worker: "dist/worker.js" },
@@ -7257,7 +7257,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     await db.insert(projects).values({
       id: projectId,
       companyId,
-      name: "Paperclip App",
+      name: "Crewdeck App",
       status: "in_progress",
     });
     await db.insert(projectWorkspaces).values({
@@ -8339,7 +8339,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     });
     const comments = await selectRecoveryCommentsForIssue(issueId);
     expect(comments).toHaveLength(1);
-    expect(comments[0]?.body).toContain("Paperclip tried to continue this task again, but it still could not continue");
+    expect(comments[0]?.body).toContain("Crewdeck tried to continue this task again, but it still could not continue");
     expect(comments[0]?.body).toContain("Press Retry");
     expect(comments[0]?.authorType).toBe("system");
     expect(comments[0]?.presentation).toMatchObject({
@@ -8436,7 +8436,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     expect(sourceIssue?.status).toBe("blocked");
     expect(sourceIssue?.assigneeAgentId).toBe(agentId);
     const comments = await selectRecoveryCommentsForIssue(issueId);
-    expect(comments[0]?.body).toContain("Paperclip tried to start this task again, but it still could not start. Press Retry");
+    expect(comments[0]?.body).toContain("Crewdeck tried to start this task again, but it still could not start. Press Retry");
   });
 
   it("escalates an exhausted successful handoff run that still leaves no disposition", async () => {
@@ -10829,7 +10829,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
       issueId,
       authorAgentId: agentId,
       authorType: "agent",
-      body: "Welcome to Paperclip!",
+      body: "Welcome to Crewdeck!",
     });
     const heartbeat = heartbeatService(db);
 
@@ -11779,7 +11779,7 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
         comments.find(
           (comment) =>
             comment.body.includes(
-              "did not finish the review, even after Paperclip asked again",
+              "did not finish the review, even after Crewdeck asked again",
             ) &&
             noticeMetadataReferencesRecoveryAction(
               comment.metadata,
@@ -12681,10 +12681,10 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     const comments = await selectRecoveryCommentsForIssue(issueId);
     expect(comments).toHaveLength(1);
     expect(comments[0]?.body).toContain(
-      "Paperclip stopped trying to recover this task automatically.",
+      "Crewdeck stopped trying to recover this task automatically.",
     );
     expect(comments[0]?.body).toContain(
-      "This task was created to recover another task, so Paperclip does not create another recovery task for it.",
+      "This task was created to recover another task, so Crewdeck does not create another recovery task for it.",
     );
     expect(comments[0]?.body).not.toMatch(/stranded_issue_recovery|Retry reason|assignment_recovery/);
     expect(comments[0]?.body).toContain(
@@ -15158,13 +15158,13 @@ describeEmbeddedPostgres("heartbeat orphaned process recovery", () => {
     const comments = await selectRecoveryCommentsForIssue(issueId);
     expect(comments).toHaveLength(1);
     expect(comments[0]?.body).toContain(
-      "Paperclip stopped trying to recover this task automatically.",
+      "Crewdeck stopped trying to recover this task automatically.",
     );
     expect(comments[0]?.body).toContain(
       "The failure details are kept with the run",
     );
     expect(comments[0]?.body).toContain(
-      "This task was created to recover another task, so Paperclip does not create another recovery task for it.",
+      "This task was created to recover another task, so Crewdeck does not create another recovery task for it.",
     );
     await expect(
       sourceBlockerIssueIds(companyId, sourceIssueId),

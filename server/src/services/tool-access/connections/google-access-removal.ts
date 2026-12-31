@@ -103,7 +103,7 @@ export function createManagedGoogleAccessRemoval(db: Db, deps: {
     if (summary.result === "not_ended") {
       logger.warn(
         { companyId: connection.companyId, connectionId: connection.id, outcomes: summary.outcomes },
-        "Paperclip Cloud did not end Google access for a removed connection",
+        "Crewdeck Cloud did not end Google access for a removed connection",
       );
     }
     return summary;

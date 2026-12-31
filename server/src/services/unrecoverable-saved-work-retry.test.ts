@@ -24,7 +24,7 @@ type Shape = { code: "source_unavailable" | "allocation_ownership_ambiguous" | "
 
 const shapes: Array<[string, Shape]> = [
   ["the sandbox that held the saved files was destroyed", { code: "source_unavailable", retryClass: "use_alternative_strategy", sandbox: "destroyed" }],
-  ["Paperclip cannot prove which runs used the shared sandbox", { code: "allocation_ownership_ambiguous", retryClass: "service_required", sandbox: "stopped" }],
+  ["Crewdeck cannot prove which runs used the shared sandbox", { code: "allocation_ownership_ambiguous", retryClass: "service_required", sandbox: "stopped" }],
 ];
 
 describe("Retry of a task whose saved files cannot be recovered", () => {
@@ -65,7 +65,7 @@ describe("Retry of a task whose saved files cannot be recovered", () => {
     const blocker = await getExecutionBlocker(db, f.companyId, f.issueId);
     expect(blocker).toMatchObject({ cause: "native_workspace_sync_out_retry_exhausted", canRetry: true });
     expect(blocker?.nextAction).toContain("Retry continues the task in a new workspace from its recorded work");
-    expect(blocker?.nextAction).not.toMatch(/runs the check again|Paperclip is updated/);
+    expect(blocker?.nextAction).not.toMatch(/runs the check again|Crewdeck is updated/);
     expect(await taskInterruptionPresentation(db, await task(f.issueId))).toMatchObject({ canRetry: true });
   }, 60_000);
 
@@ -88,7 +88,7 @@ describe("Retry of a task whose saved files cannot be recovered", () => {
     const notices = await db.select().from(issueComments).where(and(eq(issueComments.issueId, f.issueId),
       eq(issueComments.authorType, "system")));
     expect(notices).toHaveLength(1);
-    expect(notices[0]!.body).toContain("Paperclip could not recover the unsaved files from the previous run");
+    expect(notices[0]!.body).toContain("Crewdeck could not recover the unsaved files from the previous run");
     expect(notices[0]!.body).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
 
     const [sourceLease] = await db.select().from(environmentLeases).where(eq(environmentLeases.id, f.lease.id));

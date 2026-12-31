@@ -4,13 +4,13 @@ import { isSamePaperclipInstance, paperclipPeerAgentInstructions, paperclipPeerF
 
 describe("paperclipPeerFromMcpUrl", () => {
   it.each([
-    ["https://acme.paperclip.app/mcp/paperclip", "acme", "acme Paperclip"],
-    ["https://paperclip.staging.paperclip.app/mcp/paperclip/", "staging", "staging Paperclip"],
-    ["https://pc.example.com/mcp/paperclip", "pc", "pc Paperclip"],
-    ["https://example.com/mcp/paperclip", "example", "example Paperclip"],
-    ["http://localhost:3101/mcp/paperclip", "localhost-3101", "localhost-3101 Paperclip"],
-    ["http://127.0.0.1:3101/mcp/paperclip", "127-0-0-1-3101", "127-0-0-1-3101 Paperclip"],
-    ["https://paperclip.app/mcp/paperclip", "paperclip", "Paperclip paperclip.app"],
+    ["https://acme.paperclip.app/mcp/paperclip", "acme", "acme Crewdeck"],
+    ["https://paperclip.staging.paperclip.app/mcp/paperclip/", "staging", "staging Crewdeck"],
+    ["https://pc.example.com/mcp/paperclip", "pc", "pc Crewdeck"],
+    ["https://example.com/mcp/paperclip", "example", "example Crewdeck"],
+    ["http://localhost:3101/mcp/paperclip", "localhost-3101", "localhost-3101 Crewdeck"],
+    ["http://127.0.0.1:3101/mcp/paperclip", "127-0-0-1-3101", "127-0-0-1-3101 Crewdeck"],
+    ["https://paperclip.app/mcp/paperclip", "paperclip", "Crewdeck paperclip.app"],
   ])("names %s after the instance it reaches", (url, label, name) => {
     expect(paperclipPeerFromMcpUrl(url)).toMatchObject({ label, name });
   });
@@ -61,8 +61,8 @@ describe("paperclipPeerAgentInstructions", () => {
     expect(instructions.template).toEqual({ id: "paperclip.peer", version: 1 });
     expect(instructions.text).toBe(paperclipPeerInstructionTemplate(peer()).text);
     expect(instructions.text).toContain("https://acme.paperclip.app");
-    expect(instructions.text).toContain("not the Paperclip you work in");
-    expect(instructions.text).toContain("keep using your own Paperclip tools");
+    expect(instructions.text).toContain("not the Crewdeck you work in");
+    expect(instructions.text).toContain("keep using your own Crewdeck tools");
   });
 
   function peer() {

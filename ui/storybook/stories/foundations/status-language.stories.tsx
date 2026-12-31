@@ -68,7 +68,7 @@ function ConversationStatusSurfaces() {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Number.POSITIVE_INFINITY } } });
     client.setQueryData(queryKeys.auth.session, { session: { id: "session-storybook", userId: "user-storybook" }, user: { id: "user-storybook" } });
     client.setQueryData(queryKeys.issues.detail("PAP-901"), {
-      id: "pap-901", identifier: "PAP-901", title: "Paperclip onboarding", status: "blocked", blockerAttention: conversationCovered,
+      id: "pap-901", identifier: "PAP-901", title: "Crewdeck onboarding", status: "blocked", blockerAttention: conversationCovered,
     });
     client.setQueryData(queryKeys.issues.detail("PAP-905"), { ...conversationSummaries[2] });
     client.setQueryData(

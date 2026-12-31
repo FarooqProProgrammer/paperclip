@@ -667,7 +667,7 @@ async function createBrokerConnection(
     .values({
       companyId,
       applicationKey: "paperclip-pages",
-      name: `Paperclip Pages ${randomUUID()}`,
+      name: `Crewdeck Pages ${randomUUID()}`,
       type: "mcp_http",
       status: "active",
     })
@@ -6605,7 +6605,7 @@ describeEmbeddedPostgres("tool access service", () => {
       getConnectorMetadata: vi.fn(async () => ({
         id: "scl_posthog",
         uid: "posthog-paperclip",
-        name: "Paperclip PostHog",
+        name: "Crewdeck PostHog",
         type: "api-key",
         service: "mcp.posthog.com/mcp",
         createdAt: Date.now(),
@@ -6790,7 +6790,7 @@ describeEmbeddedPostgres("tool access service", () => {
         getConnectorMetadata: vi.fn(async () => ({
           id: "scl_notion",
           uid: "notion-paperclip",
-          name: "Paperclip Notion",
+          name: "Crewdeck Notion",
           type: "oauth",
           service: "notion",
           createdAt: Date.now(),
@@ -7344,7 +7344,7 @@ describeEmbeddedPostgres("tool access service", () => {
     expect(reconnected.connection.config!.headerPolicy).toEqual({ metadata: { forward: [] } });
   });
 
-  it("forwards Paperclip context headers by default for a Telem.AI connection", async () => {
+  it("forwards Crewdeck context headers by default for a Telem.AI connection", async () => {
     const company = await createCompany(db);
     const service = createTestToolAccessService(db);
     mockToolsList([{ name: "telem_search" }]);
@@ -10104,7 +10104,7 @@ describeEmbeddedPostgres("tool access service", () => {
       await service.completePaperclipCloudConnectorCallback({ state: new URL(started.authorizationUrl).searchParams.get("state")!, claimId: "initial", actor });
       const [grant] = await db.select().from(connectionGrants).where(and(eq(connectionGrants.connectionId, connected.connectionId), eq(connectionGrants.subjectUserId, userId)));
       vi.mocked(connector.refresh).mockRejectedValueOnce(new PaperclipCloudConnectorError(
-        "Paperclip Cloud connector rejected the request (operation=refresh, status=409, reason=PROVIDER_REAUTHORIZATION_REQUIRED)",
+        "Crewdeck Cloud connector rejected the request (operation=refresh, status=409, reason=PROVIDER_REAUTHORIZATION_REQUIRED)",
         "REAUTHORIZATION_REQUIRED",
         409,
       ));
@@ -12655,7 +12655,7 @@ describeEmbeddedPostgres("tool access service", () => {
     });
 
     expect(registrationBody).toMatchObject({
-      client_name: "Paperclip localhost-3105",
+      client_name: "Crewdeck localhost-3105",
       redirect_uris: [redirectUri],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
@@ -13085,7 +13085,7 @@ describeEmbeddedPostgres("tool access service", () => {
     expect(connectRes.body).toMatchObject({
       code: "oauth_redirect_origin_unsupported",
       error:
-        "This Paperclip needs a browser-reachable HTTPS address (or loopback HTTP) before browser sign-in can start.",
+        "This Crewdeck needs a browser-reachable HTTPS address (or loopback HTTP) before browser sign-in can start.",
     });
   });
 
@@ -13531,7 +13531,7 @@ describeEmbeddedPostgres("tool access service", () => {
     ).toBe("notion-dcr-client");
     expect(registrationBodies).toEqual([
       {
-        client_name: "Paperclip paperclip-dev-tail29c1aa-ts-net",
+        client_name: "Crewdeck paperclip-dev-tail29c1aa-ts-net",
         redirect_uris: [redirectUri],
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
@@ -20595,7 +20595,7 @@ describeEmbeddedPostgres("tool access service", () => {
           transport: "mcp_remote",
           status: "draft",
           config: { url: "https://mcp.example/github" },
-          warnings: [expect.stringContaining("Paperclip secret")],
+          warnings: [expect.stringContaining("Crewdeck secret")],
         }),
         expect.objectContaining({
           name: "local",
@@ -20605,7 +20605,7 @@ describeEmbeddedPostgres("tool access service", () => {
             importedCommand: "npx",
             importedArgs: ["-y", "@example/local-mcp"],
           },
-          warnings: [expect.stringContaining("approved Paperclip template")],
+          warnings: [expect.stringContaining("approved Crewdeck template")],
         }),
       ]),
     );

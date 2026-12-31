@@ -72,7 +72,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "MCP Apps (io.modelcontextprotocol/ui) views shown with the agent's reply, such as Circleback meeting cards. The view runs in an opaque-origin sandboxed iframe and talks to Paperclip only through the MCP Apps postMessage protocol: initialize, tool input and result, size changes, tool calls and opening links.",
+          "MCP Apps (io.modelcontextprotocol/ui) views shown with the agent's reply, such as Circleback meeting cards. The view runs in an opaque-origin sandboxed iframe and talks to Crewdeck only through the MCP Apps postMessage protocol: initialize, tool input and result, size changes, tool calls and opening links.",
       },
     },
     paperclip: {
@@ -96,7 +96,7 @@ export const Loading: Story = { name: "03 · Loading", args: { state: "loading" 
 export const ErrorFallback: Story = { name: "04 · View unavailable", args: { state: "error" } };
 export const ToolCallNeedsApproval: Story = { name: "05 · Tool call needs approval", args: { state: "tool-call-denied" } };
 
-const PROPOSED_TEXT = "Summarize the action items from Paperclip <> Heavybit, Partner Meeting.";
+const PROPOSED_TEXT = "Summarize the action items from Crewdeck <> Heavybit, Partner Meeting.";
 
 /**
  * A view's `ui/message`. The card starts with a proposal; the view's "Ask the

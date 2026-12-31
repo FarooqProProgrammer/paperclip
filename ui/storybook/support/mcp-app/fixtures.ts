@@ -129,8 +129,8 @@ export const MEETING_CARDS_VIEW_HTML = String.raw`<!doctype html>
 </html>`;
 
 export const MEETINGS = [
-  { id: "m1", name: "Paperclip/Tom", organizer: "Tom Drummond", attendees: "Tom Drummond, you, and 2 others", tag: "External / Vendor", when: "Yesterday", url: "https://app.circleback.ai/meetings/m1" },
-  { id: "m2", name: "Paperclip <> Heavybit, Partner Meeting", organizer: "Tom Drummond", attendees: "Tom Drummond, you, and 2 others", tag: "3 tags", when: "Tue", url: "https://app.circleback.ai/meetings/m2" },
+  { id: "m1", name: "Crewdeck/Tom", organizer: "Tom Drummond", attendees: "Tom Drummond, you, and 2 others", tag: "External / Vendor", when: "Yesterday", url: "https://app.circleback.ai/meetings/m1" },
+  { id: "m2", name: "Crewdeck <> Heavybit, Partner Meeting", organizer: "Tom Drummond", attendees: "Tom Drummond, you, and 2 others", tag: "3 tags", when: "Tue", url: "https://app.circleback.ai/meetings/m2" },
 ];
 
 export const ISSUE_ID = "11111111-1111-4111-8111-111111111111";

@@ -389,7 +389,7 @@ describe("assertGitSensitiveAdapterWorkspaceValid", () => {
     const actualBranch = "PAP-1-push-pr-head";
     try {
       await runGit(repoRoot, ["config", "user.email", "test@example.com"]);
-      await runGit(repoRoot, ["config", "user.name", "Paperclip Test"]);
+      await runGit(repoRoot, ["config", "user.name", "Crewdeck Test"]);
       await fs.writeFile(path.join(repoRoot, "README.md"), "initial\n", "utf8");
       await runGit(repoRoot, ["add", "README.md"]);
       await runGit(repoRoot, ["commit", "-m", "Initial commit"]);
@@ -2893,7 +2893,7 @@ describe("stripConfiguredModelFromSessionParams", () => {
 });
 
 describe("stripPaperclipSessionMetadataFromSessionParams", () => {
-  it("removes all internal Paperclip session metadata before adapter invocation", () => {
+  it("removes all internal Crewdeck session metadata before adapter invocation", () => {
     expect(
       stripPaperclipSessionMetadataFromSessionParams({
         sessionId: "thread-1",

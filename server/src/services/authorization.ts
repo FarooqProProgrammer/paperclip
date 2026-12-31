@@ -216,7 +216,7 @@ type AuthorizationDenialReason = Exclude<AuthorizationDecision["reason"], `allow
 const PLAIN_DELEGATED_USER_DENIALS: Record<AuthorizationDenialReason, (subject: string, action: string) => string> = {
   deny_missing_membership: (subject) => `${subject} is no longer an active member of this company.`,
   deny_company_boundary: (subject) => `${subject} cannot act in this company.`,
-  deny_unauthenticated: (subject) => `Paperclip could not confirm who ${lowerFirst(subject)} is.`,
+  deny_unauthenticated: (subject) => `Crewdeck could not confirm who ${lowerFirst(subject)} is.`,
   deny_missing_grant: (subject, action) => `${subject} does not have permission to ${action}.`,
   deny_no_grant: (subject, action) => `${subject} does not have permission to ${action}.`,
   deny_scope: (subject, action) => `${subject} does not have permission to ${action}.`,
@@ -227,7 +227,7 @@ const PLAIN_DELEGATED_USER_DENIALS: Record<AuthorizationDenialReason, (subject: 
   deny_agent_interaction: (_subject, action) => `Agents are not allowed to ${action} in this company; a person who manages permissions can change this.`,
   deny_issue_private: (subject) => `${subject} cannot see this private task.`,
   deny_project_private: (subject) => `${subject} cannot see this private project.`,
-  inbox_target_user_unresolved: () => "Paperclip could not tell whose inbox this is.",
+  inbox_target_user_unresolved: () => "Crewdeck could not tell whose inbox this is.",
   inbox_management_disabled: () => "This person has turned off agent management of their inbox.",
   inbox_agent_not_allowed: () => "This agent is not on the list of agents this person allows to manage their inbox.",
 };

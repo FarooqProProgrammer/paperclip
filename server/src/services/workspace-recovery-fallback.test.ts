@@ -339,9 +339,9 @@ describe("retained source fallback", () => {
     const [task] = await db.update(issues).set({ status: "blocked", lastStatusDecisionId: null })
       .where(eq(issues.id, f.issueId)).returning();
     const held = await action(f.actionId);
-    const refused = "Paperclip refused to recover the saved files: Paperclip cannot prove which runs used the sandbox that holds the saved files "
+    const refused = "Crewdeck refused to recover the saved files: Crewdeck cannot prove which runs used the sandbox that holds the saved files "
       + "(allocation_ownership_ambiguous). Automatic recovery does not repeat this check, because the same saved state gives the same result. "
-      + "Retry runs the check again and succeeds only after Paperclip is updated. The agent's result is saved, and the agent will not repeat its work.";
+      + "Retry runs the check again and succeeds only after Crewdeck is updated. The agent's result is saved, and the agent will not repeat its work.";
     // The exact row the Nov 10 release saved: resolved with outcome blocked,
     // replay blocked, and the task's Blocked status version recorded.
     await db.update(issueRecoveryActions).set({ kind: "active_run_watchdog", cause: "native_continuation_requires_reconciliation",
@@ -364,7 +364,7 @@ describe("retained source fallback", () => {
     expect(settled.evidence.continuationDelivery).toBe("pending");
     expect(settled.evidence.automaticRecovery).toBeUndefined();
     for (const text of [settled.nextAction, readWorkspaceRecovery(settled.evidence)?.message])
-      expect(String(text)).not.toMatch(/succeeds only after|Paperclip is updated/);
+      expect(String(text)).not.toMatch(/succeeds only after|Crewdeck is updated/);
     expect(readRemoteWorkspaceAuthority((await workspace(f.workspaceId)).metadata)).toMatchObject({ writerRunId: null, dirty: false,
       location: null, snapshotId: f.snapshotId });
     // The hold owned the Blocked status, so the task is ready again.

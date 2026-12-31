@@ -48,6 +48,6 @@ describe("paperclip-board skill web UI guidance", () => {
 
   it("is discoverable from the skill description", () => {
     const frontmatter = skill.slice(0, skill.indexOf("\n---", 4));
-    expect(frontmatter).toContain("finding things in the Paperclip web UI");
+    expect(frontmatter).toContain("finding things in the Crewdeck web UI");
   });
 });

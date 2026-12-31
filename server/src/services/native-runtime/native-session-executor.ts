@@ -2069,7 +2069,7 @@ export function nativeToolCallLoopWaitResult(input: {
   const ref = `wakeup:${input.wakeId}`;
   return {
     ...nativeToolsRefreshWaitResult(input),
-    summary: "Paperclip stopped a tool call that kept failing the same way. The task continues in a fresh session.",
+    summary: "Crewdeck stopped a tool call that kept failing the same way. The task continues in a fresh session.",
     completionClaim: {
       contractRevision: input.completionContract.revision,
       objectiveSatisfied: false,
@@ -2318,7 +2318,7 @@ export async function synchronizeCompletedProviderPlan(input: {
         idempotencyKey: `runner-plan-approval:v1:${input.execution.binding.runId}:${planId}:${providerRevision}:${digest}`,
         sourceRunId: input.execution.binding.runId,
         title: `Review plan revision ${revision.revisionNumber}`,
-        summary: "Review the synchronized Paperclip plan.",
+        summary: "Review the synchronized Crewdeck plan.",
         continuationPolicy: "wake_assignee",
         payload: {
           version: 1,
@@ -9432,7 +9432,7 @@ function runnerIngressConnectionFailure(error: unknown, depth = 0): boolean {
 }
 
 const NATIVE_PROVIDER_SIDE_EFFECT_PENDING_ACTION =
-  "The saved provider session has an unfinished provider turn, or a tool call whose result never reached the runner, so Paperclip did not replace the session or retry it. Reconcile the action: check whether it ran and record the outcome. The task then continues in a fresh provider session in the same workspace. The saved session and workspace are unchanged.";
+  "The saved provider session has an unfinished provider turn, or a tool call whose result never reached the runner, so Crewdeck did not replace the session or retry it. Reconcile the action: check whether it ran and record the outcome. The task then continues in a fresh provider session in the same workspace. The saved session and workspace are unchanged.";
 
 const RUNNER_TASK_ADMISSION_REJECTED_ACTION =
   "The execution provider refused to start this task. Review the admission reason before retrying. Automatic retries are stopped.";
@@ -13350,7 +13350,7 @@ async function executePaperclipNativeSessionAttempt(
         recoveryEvidence.recoveryMode === "bootstrap_retry" &&
         failureCode === "native_session_retry_exhausted";
       const startupExhaustedAction = sourceFailureCode === "runner_ingress_acquisition_failed"
-        ? `Paperclip could not acquire the computer's connection endpoint after ${attempt} attempts. Automatic retries are stopped. Inspect the computer provider's service status before retrying.`
+        ? `Crewdeck could not acquire the computer's connection endpoint after ${attempt} attempts. Automatic retries are stopped. Inspect the computer provider's service status before retrying.`
         : null;
       const startupRetry =
         recoveryEvidence.recoveryMode === "bootstrap_retry" &&
@@ -14620,7 +14620,7 @@ export function assertRemoteRunnerBuildMetadata(
   // Reject them before launch so preparation stages the bundled runner instead.
   if (requiredExternalProvider && (!Array.isArray(metadata.externalProviderCapabilities)
       || !metadata.externalProviderCapabilities.includes(requiredExternalProvider))) {
-    throw new Error(requiredExternalProvider === "muse_external_v1" ? "runner_remote_muse_capability_missing: install the current Paperclip Runner artifact" : "runner_remote_dot_capability_missing: install the current Paperclip Runner artifact");
+    throw new Error(requiredExternalProvider === "muse_external_v1" ? "runner_remote_muse_capability_missing: install the current Crewdeck Runner artifact" : "runner_remote_dot_capability_missing: install the current Crewdeck Runner artifact");
   }
   const sessionCapabilities = Array.isArray(metadata.durableSessionCapabilities)
     ? metadata.durableSessionCapabilities
@@ -14895,7 +14895,7 @@ export async function prepareRemoteProviderPackOnTarget(input: {
     }),
     stageAndVerify: async () => {
       if (!configuredProviderPackRoot) {
-        throw new Error("runner_remote_provider_artifact_incompatible: install the matching Paperclip package and Daytona image; the image provider pack did not match the bundled release identity");
+        throw new Error("runner_remote_provider_artifact_incompatible: install the matching Crewdeck package and Daytona image; the image provider pack did not match the bundled release identity");
       }
       if (!remoteCommandRunner.syncIn) {
         throw new Error(

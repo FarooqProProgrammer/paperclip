@@ -40,7 +40,7 @@ const storybookGoals: Goal[] = [
   {
     id: "goal-company",
     companyId: COMPANY_ID,
-    title: "Build Paperclip",
+    title: "Build Crewdeck",
     description: "Make autonomous companies easier to run and govern.",
     level: "company",
     status: "active",
@@ -337,7 +337,7 @@ function hydrateDialogQueries(queryClient: ReturnType<typeof useQueryClient>) {
   queryClient.setQueryData(queryKeys.projects.list(COMPANY_ID), storybookProjects);
   queryClient.setQueryData(queryKeys.projects.environments(COMPANY_ID), {
     groups: [
-      { storageProviderPluginId: null, environments: [{ id: "sandbox", name: "Paperclip Sandbox" }, { id: "local", name: "Local" }] },
+      { storageProviderPluginId: null, environments: [{ id: "sandbox", name: "Crewdeck Sandbox" }, { id: "local", name: "Local" }] },
       { storageProviderPluginId: "computer-storage", environments: [{ id: "computers", name: "Agent computers" }] },
     ],
     defaultEnvironmentId: "sandbox", error: null,
@@ -687,7 +687,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "Open-state stories for Paperclip creation dialogs, workspace confirmations, document diffing, image attachments, and path helper modals.",
+          "Open-state stories for Crewdeck creation dialogs, workspace confirmations, document diffing, image attachments, and path helper modals.",
       },
     },
     paperclip: {

@@ -177,7 +177,7 @@ describeEmbeddedPostgres("an answer to the agent's own question continues the ta
     expect({ status: run?.status, errorCode: run?.errorCode ?? null }).toEqual({ status: "succeeded", errorCode: null });
   }, 60_000);
 
-  it.each([["agent", { kind: "agent", name: "Writer" }], ["system", { kind: "system", name: "Paperclip" }]])(
+  it.each([["agent", { kind: "agent", name: "Writer" }], ["system", { kind: "system", name: "Crewdeck" }]])(
     "keeps cancelling the answer for a blocker the agent or the system owns (%s)", async (_label, owner) => {
       mockAdapterExecute.mockClear();
       const { agentId, issueId, question, companyId } = await seed();

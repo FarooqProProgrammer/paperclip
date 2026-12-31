@@ -6,14 +6,14 @@ import { searchRunnerApi } from "../services/native-runtime/runner-api-catalog.j
 // the flow, and spent its whole turn reading source code to find the command.
 describe("CLI terminal login guidance in the agent API catalog", () => {
   it.each([
-    "connect my terminal to Paperclip as me",
+    "connect my terminal to Crewdeck as me",
     "terminal connect CLI login pair device link personal access",
     "cli-auth login code approve session token terminal",
   ])("search %j finds the person-run CLI login command", query => {
     const { results } = searchRunnerApi({ query, limit: 5 });
     const challenge = results.find(operation => operation.operationId === "POST /api/cli-auth/challenges");
     expect(challenge, query).toBeDefined();
-    expect(challenge!.description).toContain("`npx paperclipai auth login --api-base <this Paperclip URL>`");
+    expect(challenge!.description).toContain("`npx paperclipai auth login --api-base <this Crewdeck URL>`");
     expect(challenge!.description).toContain("never by an agent on their behalf");
     expect(challenge!.description).toContain("leave it as that placeholder instead of looking it up");
     expect(challenge!.description).toMatch(/never hand out an agent key, create or approve a challenge yourself, or ask for the person's password/);

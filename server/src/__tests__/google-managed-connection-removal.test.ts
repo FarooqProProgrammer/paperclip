@@ -246,7 +246,7 @@ describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () =>
 
   it.each([
     ["an older broker", new PaperclipCloudConnectorError("rejected", "REAUTHORIZATION_REQUIRED", 409, undefined, "REVOCATION_NOT_AVAILABLE"), "revocation_not_available"],
-    ["a broker timeout", new PaperclipCloudConnectorError("Paperclip Cloud connector is unavailable", "CONNECTOR_UNAVAILABLE"), "broker_unavailable"],
+    ["a broker timeout", new PaperclipCloudConnectorError("Crewdeck Cloud connector is unavailable", "CONNECTOR_UNAVAILABLE"), "broker_unavailable"],
     ["a network error", new TypeError("fetch failed"), "broker_error"],
   ] as const)("still removes the connection locally after %s", async (_label, error, outcome) => {
     const fixture = await connectManagedGmail();
@@ -393,7 +393,7 @@ describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () =>
     expect(retried.body.removal.providerAccess).toEqual({ provider: "google", result: "ended", outcomes: ["revoked"] });
   });
 
-  it.each(["connection", "grant"] as const)("still completes the local %s removal when the Paperclip Cloud client cannot be created", async (path) => {
+  it.each(["connection", "grant"] as const)("still completes the local %s removal when the Crewdeck Cloud client cannot be created", async (path) => {
     const fixture = await connectManagedGmail();
     vi.stubEnv("PAPERCLIP_ID_CONNECTOR_INSTANCE_ID", "legacy-instance");
     const app = express();
@@ -549,7 +549,7 @@ describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () =>
     }
   }, 30_000);
 
-  it("keeps the new token when the user signs in again while Paperclip Cloud answers a grant removal", async () => {
+  it("keeps the new token when the user signs in again while Crewdeck Cloud answers a grant removal", async () => {
     const fixture = await connectManagedGmail();
     let finishSignIn: (() => Promise<unknown>) | null = null;
     fixture.connector.revoke.mockImplementation(async () => {
@@ -593,7 +593,7 @@ describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () =>
     expect(await liveRefsToMissingSecrets(fixture.company.id)).toEqual([]);
   });
 
-  it("still deletes the old refresh token when a sign-in without one is refused while Paperclip Cloud answers a grant removal", async () => {
+  it("still deletes the old refresh token when a sign-in without one is refused while Crewdeck Cloud answers a grant removal", async () => {
     const fixture = await connectManagedGmail();
     const oldRefreshId = fixture.grant.credentialSecretRefs.find((ref) => ref.configPath === "oauth.refresh_token")!.secretId;
     const finishSignIn = await signInAgain(fixture, null);
@@ -614,7 +614,7 @@ describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () =>
     expect(await liveRefsToMissingSecrets(fixture.company.id)).toEqual([]);
   });
 
-  it("refuses a sign-in for a connection that was removed while Paperclip Cloud answered", async () => {
+  it("refuses a sign-in for a connection that was removed while Crewdeck Cloud answered", async () => {
     const fixture = await connectManagedGmail();
     const finishSignIn = await signInAgain(fixture, "late-refresh-token-do-not-log");
     let lateSignIn: unknown = null;
@@ -644,7 +644,7 @@ describeEmbeddedPostgres("removing a Paperclip-managed Google connection", () =>
     expect(fixture.connector.revoke).toHaveBeenCalledWith(expect.objectContaining({ token: "renewed-refresh-token-do-not-log" }));
   });
 
-  it("keeps the refresh token when its version changes while Paperclip Cloud answers", async () => {
+  it("keeps the refresh token when its version changes while Crewdeck Cloud answers", async () => {
     const fixture = await connectManagedGmail();
     const refreshSecretId = fixture.grant.credentialSecretRefs.find((ref) => ref.configPath === "oauth.refresh_token")!.secretId;
     fixture.connector.revoke.mockImplementation(async () => {

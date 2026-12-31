@@ -72,7 +72,7 @@ export function makePreview(errors: string[] = []): CatalogTeamImportPreviewResu
     portabilityPreview: {
       include: { company: false, agents: true, projects: true, issues: false, skills: true },
       targetCompanyId: "company-storybook",
-      targetCompanyName: "Paperclip",
+      targetCompanyName: "Crewdeck",
       collisionStrategy: "rename",
       selectedAgentSlugs: ["ceo", "cto", "cmo"],
       plan: {
@@ -367,7 +367,7 @@ export const InstallSuccess: Story = {
             { kind: "project", id: "p1", name: "Launch", href: "/STORY/projects/p1" },
           ],
           portabilityImport: {
-            company: { id: "company-storybook", name: "Paperclip", action: "unchanged" },
+            company: { id: "company-storybook", name: "Crewdeck", action: "unchanged" },
             agents: [
               { slug: "ceo", id: "a1", action: "created", name: "CEO", reason: null },
               { slug: "cto", id: "a2", action: "created", name: "CTO", reason: null },

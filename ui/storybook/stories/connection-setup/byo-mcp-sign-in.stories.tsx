@@ -251,7 +251,7 @@ export const ServerAskedForKey: Story = {
 };
 
 export const ServerNeedsOwnClient: Story = {
-  name: "11. After checking — register Paperclip first",
+  name: "11. After checking — register Crewdeck first",
   args: {
     open: true,
     authMode: "oauth",

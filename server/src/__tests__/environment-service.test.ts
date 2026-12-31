@@ -1260,7 +1260,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     const companyId = await seedCompany();
     const input = {
       companyId,
-      name: "Paperclip Computer",
+      name: "Crewdeck Computer",
       description: "Managed execution environment.",
       provider: "daytona",
       config: { snapshot: "managed-snapshot", cpu: 4, memory: 4 },
@@ -1287,11 +1287,11 @@ describeEmbeddedPostgres("environmentService leases", () => {
       providerLeaseId: "retained-sandbox-lease",
     }).returning();
 
-    const renamed = await svc.ensureManagedSandboxEnvironment({ ...input, name: "Paperclip Sandbox" });
+    const renamed = await svc.ensureManagedSandboxEnvironment({ ...input, name: "Crewdeck Sandbox" });
     expect(renamed.action).toBe("updated");
     expect(renamed.environment).toMatchObject({
       id: created.id,
-      name: "Paperclip Sandbox",
+      name: "Crewdeck Sandbox",
       description: input.description,
       config: created.config,
       envVars,
@@ -1303,7 +1303,7 @@ describeEmbeddedPostgres("environmentService leases", () => {
     expect(settings?.defaultEnvironmentId).toBe(created.id);
     expect(savedLease).toEqual(lease);
     expect(await db.select().from(environments)).toHaveLength(1);
-    expect((await svc.ensureManagedSandboxEnvironment({ ...input, name: "Paperclip Sandbox" })).action).toBe("unchanged");
+    expect((await svc.ensureManagedSandboxEnvironment({ ...input, name: "Crewdeck Sandbox" })).action).toBe("unchanged");
   });
 
   it("preserves task sessions across cosmetic managed sandbox reconciliation", async () => {

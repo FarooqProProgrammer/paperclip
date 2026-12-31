@@ -24,7 +24,7 @@ function TaskColumnIdentities() {
               responsibleUserId: null,
             }}
             columns={["assignee", "kickedOffBy", "project", "updated"]}
-            projectName="Paperclip"
+            projectName="Crewdeck"
             projectColor={null}
             workspaceName={null}
             assigneeName={name}
