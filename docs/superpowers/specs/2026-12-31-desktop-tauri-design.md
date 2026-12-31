@@ -47,8 +47,9 @@ use Tauri; A is the author's pick.
 - `PAPERCLIP_NO_BROWSER=true`, so no browser tab opens beside the app.
 - The server's web page gets no access to Tauri commands. Links to other sites
   open in the system browser.
-- Stopping sends a normal termination signal first, so the embedded database
-  shuts down cleanly, and covers the whole child process tree.
+- Stopping covers the whole child process tree. On Linux and macOS it sends a
+  normal termination signal first, so the embedded database shuts down cleanly.
+  On Windows it force-stops the tree.
 - `desktop/` stays outside the pnpm workspace, so the root lockfile and CI do
   not change.
 
