@@ -161,13 +161,12 @@ function Setup({
   const multiProvider =
     brandType === "opencode_local" || brandType === "pi_local";
   const providerKeys = setupProviderKeys(brandType);
-  const chooseProvider = multiProvider || brandType === "hermes_local";
+  const chooseProvider = multiProvider;
   const hasCredentialField =
     isKimi || chooseProvider || Boolean(SETUP_CREDENTIAL_KEYS[adapterType]);
   const nativeCursorCloud = adapterType === "cursor_cloud" && runner === "paperclip";
-  const showModel = !isDot && adapterType !== "hermes_gateway" && (adapterType !== "cursor_cloud" || nativeCursorCloud);
+  const showModel = !isDot && (adapterType !== "cursor_cloud" || nativeCursorCloud);
   const [allowUnmeteredProvider, setAllowUnmeteredProvider] = useState(false);
-  const [gatewayUrl, setGatewayUrl] = useState("");
   const [kimiModel, setKimiModel] = useState("");
   const [kimiBaseUrl, setKimiBaseUrl] = useState("");
   const [kimiProtocol, setKimiProtocol] = useState("kimi");
@@ -519,16 +518,13 @@ function Setup({
       config.env = { ...((saved.env as object) ?? {}), ...((config.env as object) ?? {}) };
     }
     if (!aiBinding && !nextConnection?.aiConnection && hasCredentialField && binding) {
-      if (adapterType === "hermes_gateway") config.apiKey = binding;
-      else
-        config.env = { ...((config.env as object) ?? {}), [envKey]: binding };
+      config.env = { ...((config.env as object) ?? {}), [envKey]: binding };
     }
     if (adapterType === "cursor_cloud")
       Object.assign(config, {
         repoUrl: repository.trim(),
         ...(branch.trim() ? { repoStartingRef: branch.trim() } : {}),
       });
-    if (adapterType === "hermes_gateway") config.apiBaseUrl = gatewayUrl.trim();
     if (usingKimiApi) {
       // --model overrides Kimi's environment-defined model. Let KIMI_MODEL_NAME win.
       delete config.model;
@@ -563,23 +559,11 @@ function Setup({
     )
       throw new Error("Enter a GitHub repository URL.");
     if (
-      ["cursor_cloud", "hermes_gateway"].includes(adapterType) &&
+      adapterType === "cursor_cloud" &&
       !apiKey.trim() &&
       !selectedBinding
     )
-      throw new Error(
-        adapterType === "cursor_cloud"
-          ? "Enter a Cursor API key."
-          : `Enter ${envKey} or select an organization secret.`,
-      );
-    if (adapterType === "hermes_gateway") {
-      try {
-        const url = new URL(gatewayUrl.trim());
-        if (!["https:", "http:"].includes(url.protocol)) throw new Error();
-      } catch {
-        throw new Error("Enter the Hermes API base URL.");
-      }
-    }
+      throw new Error("Enter a Cursor API key.");
     if (usingKimiApi && !kimiModel.trim())
       throw new Error("Enter the Kimi API model name.");
     return buildConfig(nextConnection, selectedBinding, setupRunner);
@@ -663,14 +647,13 @@ function Setup({
     const rememberCredentials = () => {
       if (!staged.length) return;
       setApiKey("");
-      setProviderBinding((adapterType === "hermes_gateway" ? config.apiKey : (config.env as Record<string, EnvBinding>)?.[envKey]) as EnvBinding);
+      setProviderBinding((config.env as Record<string, EnvBinding>)?.[envKey] as EnvBinding);
     };
     try {
       for (const [key, value] of Object.entries(pendingCredentials(nextConnection))) {
         const secret = await (connectionAdapter ? storeProviderApiKey : storeOrganizationApiKey)(companyId, key, value);
         staged.push(secret);
-        if (adapterType === "hermes_gateway" && key === "API_SERVER_KEY") config.apiKey = secret.binding;
-        else config.env = { ...((config.env as object) ?? {}), [key]: secret.binding };
+        config.env = { ...((config.env as object) ?? {}), [key]: secret.binding };
       }
       submitted = true;
       const agent = await agentsApi.update(created.id, {
@@ -919,9 +902,7 @@ function Setup({
   const environmentLabel =
     adapterType === "cursor_cloud"
       ? "Cursor Cloud"
-      : adapterType === "hermes_gateway"
-        ? "Hermes Gateway"
-        : confirmationEnvironment
+      : confirmationEnvironment
           ? environmentDisplayLabel(confirmationEnvironment)
           : "Local machine";
   const setupError =
@@ -1321,10 +1302,7 @@ function Setup({
                                     placeholder={
                                       selectedBinding
                                         ? "Using saved key"
-                                        : (isKimi || [
-                                              "cursor_cloud",
-                                              "hermes_gateway",
-                                            ].includes(adapterType))
+                                        : (isKimi || adapterType === "cursor_cloud")
                                           ? "Required"
                                           : "Optional if already configured"
                                     }
@@ -1379,19 +1357,6 @@ function Setup({
                               {multiProvider && ` Use a ${provider}/model ID.`}
                             </p>
                           </div>
-                        )}
-                        {adapterType === "hermes_gateway" && (
-                          <Field label="Hermes API base URL">
-                            <Input
-                              aria-label="Hermes API base URL"
-                              value={gatewayUrl}
-                              onChange={(event) => {
-                                setGatewayUrl(event.target.value);
-                                resetTest();
-                              }}
-                              placeholder="https://hermes.example.com"
-                            />
-                          </Field>
                         )}
                         {usingKimiApi && (
                           <div className="grid gap-5 sm:grid-cols-2">
@@ -1469,7 +1434,7 @@ function Setup({
                           </>
                         )}
                       </section>
-                      {adapterType !== "hermes_gateway" && adapterType !== "cursor_cloud" && (
+                      {adapterType !== "cursor_cloud" && (
                         <section className="space-y-5">
                           <h3 className="text-sm font-semibold">Environment</h3>
                           <select

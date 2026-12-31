@@ -28,7 +28,7 @@ import { adapterCuratesModelOrder } from "../lib/model-utils";
 
 /** Adapters whose config completeness is keyed on a non-empty `model`. */
 function isModelBasedAdapter(adapterType: string): boolean {
-  return !["process", "command", "http", "openclaw_gateway", "hermes_gateway"].includes(adapterType);
+  return !["process", "command", "http", "openclaw_gateway"].includes(adapterType);
 }
 
 function defaultAdapterType(state: BuiltInAgentState): string {

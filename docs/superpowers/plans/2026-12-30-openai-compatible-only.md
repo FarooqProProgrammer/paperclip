@@ -62,3 +62,5 @@ Kubernetes sandbox egress list, which must admit the configured endpoint's host.
 ### Task 6: Delete dead provider code
 **Files:** `packages/adapters/*` except `opencode-local`; `packages/paperclip-runner`; provider login, subscription, quota, billing-import and image-generation code; docs.
 - [ ] One provider per commit, typecheck and tests after each.
+  Retired type strings stay in `packages/shared` so old runs stay readable and the policy keeps refusing them.
+  Order: Hermes, OpenClaw, Cursor Cloud, Pi, Kimi, Gemini, Cursor, Grok, ACPX/Runner, Claude, Codex.
