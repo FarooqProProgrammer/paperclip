@@ -966,6 +966,26 @@ export function normalizeAgentDefaultsForJoin(input: {
   return { normalized, diagnostics, fatalErrors };
 }
 
+// Hermes is no longer built in, but an external Hermes plugin can still send
+// this key when joining; it must never be stored as plain text.
+export async function prepareAgentDefaultsPayloadForJoinPersistence(input: {
+  db: Db;
+  companyId: string;
+  adapterType: string | null;
+  normalized: Record<string, unknown> | null;
+  actor?: { userId?: string | null; agentId?: string | null };
+}): Promise<Record<string, unknown> | null> {
+  if (input.adapterType !== "hermes_gateway" || !input.normalized) {
+    return input.normalized;
+  }
+
+  return secretService(input.db).normalizeAdapterConfigForPersistence(
+    input.companyId,
+    input.normalized,
+    { adapterType: input.adapterType, actor: input.actor },
+  );
+}
+
 function toInviteSummaryResponse(
   req: Request,
   token: string,
@@ -3562,7 +3582,18 @@ export function accessRoutes(
       }
 
       const persistedJoinDefaultsPayload =
-        requestType === "agent" ? joinDefaults.normalized : null;
+        requestType === "agent"
+          ? await prepareAgentDefaultsPayloadForJoinPersistence({
+              db,
+              companyId,
+              adapterType,
+              normalized: joinDefaults.normalized,
+              actor: {
+                userId: req.actor.userId ?? null,
+                agentId: req.actor.agentId ?? null
+              }
+            })
+          : null;
 
       if (requestType === "agent" && adapterType === "openclaw_gateway") {
         logger.info(

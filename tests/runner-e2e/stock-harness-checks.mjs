@@ -38,11 +38,6 @@ export const stockHarnessGates = [
     "integrates the env-free store", "advertises folded routing metadata", "bounds routing descriptions",
     "loads an old env-bearing file with rotated credentials", "drops a skill that fails to materialize", "exits 0 and prints the issue JSON when the server echoes the requested status",
     "fails an empty 2xx body instead of treating it as success"] },
-  // Hermes is not in the root Vitest project list. Run its package config so
-  // the requested file cannot silently disappear from discovery.
-  { id: "SH-3-hermes", name: "Hermes shared-prompt delivery", cwd: "packages/adapters/hermes",
-    files: ["src/server/prompt-rendering.test.ts"],
-    required: ["renders standard assignment wake with task authority", "renders scoped planning wake authority"] },
   { id: "SH-eval", name: "Independent oracle and qualification admission", cwd: ".",
     config: "tests/runner-e2e/vitest.config.ts",
     files: ["tests/runner-e2e/stock-harness-manifest.test.ts", "tests/runner-e2e/paperclip-document.test.ts", "tests/runner-e2e/stock-harness.test.ts", "tests/runner-e2e/stock-harness-checks.test.mjs",

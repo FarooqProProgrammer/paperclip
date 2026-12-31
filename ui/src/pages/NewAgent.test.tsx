@@ -256,24 +256,6 @@ describe("New agent setup", () => {
     expect(api.update.mock.calls[0][1].applyStoredClaudeLogin).toBe(true);
   });
 
-  it("saves a typed gateway key as a secret and restores it without re-entry", async () => {
-    await render("hermes_gateway");
-    await fill("Hermes API base URL", "https://hermes.example.test");
-    await fill("API_SERVER_KEY", "saved-gateway-key");
-    await click("Save & exit");
-    const setupId = api.create.mock.calls[0][1].setupId;
-    expect(api.update.mock.calls.at(-1)![1].adapterConfig.apiKey).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
-    expect(JSON.stringify(api.update.mock.calls)).not.toContain("saved-gateway-key");
-    await act(async () => root.render(null));
-    cache.clear();
-    state.params = new URLSearchParams({ name: "Atlas", adapterType: "hermes_gateway", setupAgentId: setupId });
-    await renderCurrentParams();
-    await settle();
-    await click("Finish setup");
-    expect(api.hire.mock.calls[0][1].adapterConfig.apiKey).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
-    expect(secrets.create).toHaveBeenCalledTimes(1);
-  });
-
   it("retains an unfinished legacy harness when the current target defaults to Paperclip Runner", async () => {
     await render("codex_local");
     const setupId = api.create.mock.calls[0][1].setupId;
@@ -1031,7 +1013,6 @@ describe("New agent setup", () => {
   it.each([
     ["cursor", "CURSOR_API_KEY"],
     ["gemini_local", "GEMINI_API_KEY"],
-    ["hermes_local", "OPENROUTER_API_KEY"],
   ])("provides %s credentials to tests and stores only a secret reference", async (adapter, key) => {
     await render(adapter);
     await fill(key, "adapter-test-key");
@@ -1178,19 +1159,6 @@ describe("New agent setup", () => {
     expect(secrets.create).toHaveBeenCalledTimes(1);
   });
 
-  it("configures Hermes Gateway URL and its top-level secret reference", async () => {
-    await render("hermes_gateway");
-    expect(container.querySelector('[aria-label="Model"]')).toBeNull();
-    await fill("Hermes API base URL", "https://hermes.example.com");
-    await fill("API_SERVER_KEY", "hermes-test-key");
-    await click("Finish setup");
-    expect(api.testEnvironment.mock.calls[0][2]).toMatchObject({
-      adapterConfig: { apiBaseUrl: "https://hermes.example.com" },
-      testCredentials: { API_SERVER_KEY: "hermes-test-key" },
-    });
-    expect(api.hire.mock.calls[0][1].adapterConfig.apiKey).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
-    expect(JSON.stringify(api.hire.mock.calls)).not.toContain("hermes-test-key");
-  });
   it("uses the shared Grok connection flow and hides ignored Kimi and OpenCode effort controls", async () => {
     await render("grok_local");
     expect(container.textContent).toContain("Connect a model");
@@ -1654,9 +1622,8 @@ describe("New agent setup", () => {
     expect(api.hire).toHaveBeenCalledTimes(2);
   });
   it.each(["Save & exit", "Finish setup"])("retains a saved key when the %s PATCH response is lost", async action => {
-    await render("hermes_gateway");
-    await fill("Hermes API base URL", "https://hermes.example.test");
-    await fill("API_SERVER_KEY", "uncertain-save-key");
+    await render("gemini_local");
+    await fill("GEMINI_API_KEY", "uncertain-save-key");
     const persist = api.update.getMockImplementation()!;
     api.update.mockImplementationOnce(async (...args) => {
       await persist(...args);
@@ -1666,9 +1633,9 @@ describe("New agent setup", () => {
     expect(container.textContent).toContain("Save response lost");
     expect(secrets.remove).not.toHaveBeenCalled();
     const setupId = api.create.mock.calls[0][1].setupId;
-    expect((await api.get(setupId)).adapterConfig.apiKey).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
+    expect((await api.get(setupId)).adapterConfig.env.GEMINI_API_KEY).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
     await click("Finish setup");
-    expect(api.hire.mock.calls[0][1].adapterConfig.apiKey).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
+    expect(api.hire.mock.calls[0][1].adapterConfig.env.GEMINI_API_KEY).toMatchObject({ type: "secret_ref", secretId: "org-secret-1" });
     expect(secrets.create).toHaveBeenCalledTimes(1);
   });
   it("requires an explicit provider/model for Pi", async () => {

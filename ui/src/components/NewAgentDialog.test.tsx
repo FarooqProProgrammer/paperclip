@@ -339,7 +339,7 @@ it("moves Dot out of the harness picker into experimental external invitations",
   expect(dot?.disabled).toBe(false);
 });
 
-it.each(["Hermes", "Other"])("keeps the existing agent invitation for %s and reuses it after Back", async (kind) => {
+it.each(["Other"])("keeps the existing agent invitation for %s and reuses it after Back", async (kind) => {
   await click("Invite an external agent");
   const select = async () => act(async () => [...document.querySelectorAll("button")].find(b => b.textContent?.startsWith(kind))!.click());
   await select();

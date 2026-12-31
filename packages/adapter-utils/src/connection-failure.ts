@@ -23,15 +23,6 @@ export type GitConnectionFailure = {
 
 export type ConnectionFailure = GitConnectionFailure | {
   schemaVersion: 1;
-  provider: "hermes_gateway";
-} & ({
-  operation: "configuration";
-  reason: typeof hermesConfigurationReasons[number];
-} | {
-  operation: "create_run";
-  reason: typeof requestReasons[number];
-}) | {
-  schemaVersion: 1;
   provider: "mcp_http";
   operation: "discover_tools";
   reason: typeof requestReasons[number];
