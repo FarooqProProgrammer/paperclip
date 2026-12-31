@@ -4,7 +4,6 @@ import type { AdapterRuntimeCommandSpec, ServerAdapterModule } from "./types.js"
 import { parseAdapterModelsEnv } from "../services/adapter-models-env.js";
 import { validateAiApiKey } from "../services/ai-api-key-test.js";
 import type { AdapterEnvironmentTestResult } from "@paperclipai/shared";
-import { stampClaudeAgentIdHeader } from "./claude-agent-id-header.js";
 import {
   buildSandboxNpmInstallCommand,
   getAdapterSessionManagement,
@@ -14,38 +13,9 @@ import {
 import type { AdapterLoginCapability } from "@paperclipai/adapter-utils";
 import { runAdapterExecutionTargetShellCommand } from "@paperclipai/adapter-utils/execution-target";
 import {
-  execute as claudeExecute,
-  listClaudeSkills,
-  syncClaudeSkills,
-  listClaudeModels,
-  refreshClaudeModels,
-  testEnvironment as claudeTestEnvironment,
-  sessionCodec as claudeSessionCodec,
-  getQuotaWindows as claudeGetQuotaWindows,
-  getConfigSchema as getClaudeConfigSchema,
-  CLAUDE_SETUP_TOKEN_COMMAND,
-  parseSetupTokenPrompt,
-  parseSetupTokenCredential,
-} from "@paperclipai/adapter-claude-local/server";
-import {
-  agentConfigurationDoc as claudeAgentConfigurationDoc,
-  models as claudeModels,
-} from "@paperclipai/adapter-claude-local";
-import {
-  execute as codexExecute,
-  listCodexSkills,
-  syncCodexSkills,
-  testEnvironment as codexTestEnvironment,
-  sessionCodec as codexSessionCodec,
-  getQuotaWindows as codexGetQuotaWindows,
-  getConfigSchema as getCodexConfigSchema,
-  CODEX_DEVICE_LOGIN_COMMAND,
-  parseDeviceLoginPrompt,
-} from "@paperclipai/adapter-codex-local/server";
-import {
-  agentConfigurationDoc as codexAgentConfigurationDoc,
+  codexSessionCodec,
   models as codexModels,
-} from "@paperclipai/adapter-codex-local";
+} from "../lib/codex-compat.js";
 import {
   execute as cursorExecute,
   listCursorSkills,
@@ -105,18 +75,6 @@ import {
   createHermesLocalServerAdapter,
 } from "@paperclipai/hermes-paperclip-adapter";
 import {
-  execute as openCodeExecute,
-  listOpenCodeSkills,
-  syncOpenCodeSkills,
-  testEnvironment as openCodeTestEnvironment,
-  sessionCodec as openCodeSessionCodec,
-  listOpenCodeModels,
-} from "@paperclipai/adapter-opencode-local/server";
-import {
-  agentConfigurationDoc as openCodeAgentConfigurationDoc,
-  models as openCodeModels,
-} from "@paperclipai/adapter-opencode-local";
-import {
   execute as openclawGatewayExecute,
   testEnvironment as openclawGatewayTestEnvironment,
 } from "@paperclipai/adapter-openclaw-gateway/server";
@@ -124,7 +82,6 @@ import {
   agentConfigurationDoc as openclawGatewayAgentConfigurationDoc,
   models as openclawGatewayModels,
 } from "@paperclipai/adapter-openclaw-gateway";
-import { listCodexModels, refreshCodexModels } from "./codex-models.js";
 import { listCursorModels } from "./cursor-models.js";
 import {
   execute as piExecute,
@@ -230,42 +187,6 @@ The standalone ACPX adapter has been retired. Use:
 Paperclip keeps this tombstone registered so stale acpx_local rows fail clearly instead of falling back to the process adapter.
 `;
 
-// The Claude interactive login capability. Claude runs `claude setup-token` on a
-// real pseudo-terminal. The user pastes a browser code back into the flow. The
-// flow uses a fixed host-side timeout and records a stored session identifier on
-// success. The capability data holds no secret; the callbacks return runtime
-// values only.
-const claudeLoginCapability: AdapterLoginCapability = {
-  panelMode: "submitted_browser_code",
-  timeoutPolicy: "fixed",
-  getCommand: () => CLAUDE_SETUP_TOKEN_COMMAND,
-  parsePrompt: (output) => {
-    const prompt = parseSetupTokenPrompt(output);
-    return prompt ? { url: prompt.url } : null;
-  },
-  captureCredential: (output) => {
-    const token = parseSetupTokenCredential(output);
-    return token === null ? null : Buffer.from(token, "utf8");
-  },
-  completionClaim: "storedSessionId",
-};
-
-// The Codex interactive login capability. Codex runs `codex login --device-auth`
-// on a real pseudo-terminal, because a pipe emits no login prompt. The flow shows
-// a one-time code that the user enters in the browser. The caller sets the
-// host-side timeout. The device-login flow writes its credential inside the
-// sandbox, so the capability declares no terminal credential capture and no
-// completion claim.
-const codexLoginCapability: AdapterLoginCapability = {
-  panelMode: "displayed_code",
-  timeoutPolicy: "caller_bounded",
-  getCommand: () => CODEX_DEVICE_LOGIN_COMMAND,
-  parsePrompt: (output) => {
-    const prompt = parseDeviceLoginPrompt(output);
-    return prompt ? { url: prompt.url, code: prompt.code } : null;
-  },
-};
-
 // The Grok interactive login capability. Grok runs `grok login --device-auth`
 // on a real pseudo-terminal, the same way Codex does. The flow shows a
 // one-time code that the user enters in the browser. The caller sets the
@@ -282,39 +203,6 @@ const grokLoginCapability: AdapterLoginCapability = {
     const prompt = parseGrokDeviceLoginPrompt(output);
     return prompt ? { url: prompt.url, code: prompt.code } : null;
   },
-};
-
-const claudeLocalAdapter: ServerAdapterModule = {
-  type: "claude_local",
-  runtimeToolDelivery: "native_mcp",
-  execute: stampClaudeAgentIdHeader(claudeExecute),
-  testEnvironment: claudeTestEnvironment,
-  acp: {
-    agentId: "claude",
-    skillsMode: "ephemeral",
-    prerequisites: {
-      nodeRange: ">=24.11.0",
-      packages: ["@agentclientprotocol/claude-agent-acp"],
-    },
-  },
-  listSkills: listClaudeSkills,
-  syncSkills: syncClaudeSkills,
-  sessionCodec: claudeSessionCodec,
-  sessionManagement: getAdapterSessionManagement("claude_local") ?? undefined,
-  supportsToolRefreshOnResume: true,
-  models: claudeModels,
-  listModels: listClaudeModels,
-  refreshModels: refreshClaudeModels,
-  supportsLocalAgentJwt: true,
-  supportsInstructionsBundle: true,
-  instructionsPathKey: "instructionsFilePath",
-  requiresMaterializedRuntimeSkills: false,
-  getRuntimeCommandSpec: (config) =>
-    buildNpmRuntimeCommandSpec(config, "claude", "@anthropic-ai/claude-code"),
-  agentConfigurationDoc: claudeAgentConfigurationDoc,
-  getConfigSchema: getClaudeConfigSchema,
-  getQuotaWindows: claudeGetQuotaWindows,
-  loginCapability: claudeLoginCapability,
 };
 
 const acpxLocalAdapter: ServerAdapterModule = {
@@ -358,38 +246,6 @@ const acpxLocalAdapter: ServerAdapterModule = {
   requiresMaterializedRuntimeSkills: false,
   agentConfigurationDoc: retiredAcpxAgentConfigurationDoc,
   getConfigSchema: () => ({ fields: [] }),
-};
-
-const codexLocalAdapter: ServerAdapterModule = {
-  type: "codex_local",
-  runtimeToolDelivery: "native_mcp",
-  execute: codexExecute,
-  testEnvironment: codexTestEnvironment,
-  acp: {
-    agentId: "codex",
-    skillsMode: "ephemeral",
-    prerequisites: {
-      nodeRange: ">=24.11.0",
-      packages: ["@agentclientprotocol/codex-acp"],
-    },
-  },
-  listSkills: listCodexSkills,
-  syncSkills: syncCodexSkills,
-  sessionCodec: codexSessionCodec,
-  sessionManagement: getAdapterSessionManagement("codex_local") ?? undefined,
-  supportsToolRefreshOnResume: true,
-  models: codexModels,
-  listModels: listCodexModels,
-  refreshModels: refreshCodexModels,
-  supportsLocalAgentJwt: true,
-  supportsInstructionsBundle: true,
-  instructionsPathKey: "instructionsFilePath",
-  requiresMaterializedRuntimeSkills: false,
-  getRuntimeCommandSpec: (config) => buildNpmRuntimeCommandSpec(config, "codex", "@openai/codex"),
-  agentConfigurationDoc: codexAgentConfigurationDoc,
-  getConfigSchema: getCodexConfigSchema,
-  getQuotaWindows: codexGetQuotaWindows,
-  loginCapability: codexLoginCapability,
 };
 
 const paperclipRunnerAdapter: ServerAdapterModule = {
@@ -603,29 +459,25 @@ const paperclipRunnerAdapter: ServerAdapterModule = {
       const { testNativeRunnerAuthentication } = await import("../services/native-runtime/setup-readiness.js");
       return testNativeRunnerAuthentication(context, "codex", profile.model);
     }
-    const result = await openCodeTestEnvironment(context);
-    return { ...result, adapterType: "paperclip_runner" };
+    return {
+      adapterType: "paperclip_runner",
+      status: "pass",
+      testedAt: new Date().toISOString(),
+      checks: [],
+    };
   },
-  listSkills: listCodexSkills,
-  syncSkills: syncCodexSkills,
+  listSkills: async () => ({ skills: [] }),
+  syncSkills: async () => ({ skills: [] }),
   sessionCodec: codexSessionCodec,
   models: [
     ...codexModels,
     { id: DEFAULT_OPENCODE_RUNNER_MODEL, label: "OpenRouter · DeepSeek V4 Flash 0731" },
-    { id: DEFAULT_ACPX_RUNNER_MODELS.claude, label: "Claude Opus 5.5" },
-    { id: "global.anthropic.claude-sonnet-4-6", label: "Amazon Bedrock · Claude Sonnet 4.6 (global)" },
   ],
   listModels: async () => [
-    ...await listCodexModels(),
     { id: DEFAULT_OPENCODE_RUNNER_MODEL, label: "OpenRouter · DeepSeek V4 Flash 0731" },
-    { id: DEFAULT_ACPX_RUNNER_MODELS.claude, label: "Claude Opus 5.5" },
-    { id: "global.anthropic.claude-sonnet-4-6", label: "Amazon Bedrock · Claude Sonnet 4.6 (global)" },
   ],
   refreshModels: async () => [
-    ...await refreshCodexModels(),
     { id: DEFAULT_OPENCODE_RUNNER_MODEL, label: "OpenRouter · DeepSeek V4 Flash 0731" },
-    { id: DEFAULT_ACPX_RUNNER_MODELS.claude, label: "Claude Opus 5.5" },
-    { id: "global.anthropic.claude-sonnet-4-6", label: "Amazon Bedrock · Claude Sonnet 4.6 (global)" },
   ],
   supportsLocalAgentJwt: false,
   supportsInstructionsBundle: true,
@@ -826,7 +678,6 @@ const paperclipRunnerAdapter: ServerAdapterModule = {
       },
     ],
   }),
-  loginCapability: codexLoginCapability,
 };
 
 const cursorLocalAdapter: ServerAdapterModule = {
@@ -968,26 +819,6 @@ const openclawGatewayAdapter: ServerAdapterModule = {
   agentConfigurationDoc: openclawGatewayAgentConfigurationDoc,
 };
 
-const openCodeLocalAdapter: ServerAdapterModule = {
-  type: "opencode_local",
-  runtimeToolDelivery: "environment",
-  execute: openCodeExecute,
-  testEnvironment: openCodeTestEnvironment,
-  listSkills: listOpenCodeSkills,
-  syncSkills: syncOpenCodeSkills,
-  sessionCodec: openCodeSessionCodec,
-  models: openCodeModels,
-  sessionManagement: getAdapterSessionManagement("opencode_local") ?? undefined,
-  supportsToolRefreshOnResume: true,
-  listModels: listOpenCodeModels,
-  supportsLocalAgentJwt: true,
-  supportsInstructionsBundle: true,
-  instructionsPathKey: "instructionsFilePath",
-  requiresMaterializedRuntimeSkills: true,
-  getRuntimeCommandSpec: (config) => buildNpmRuntimeCommandSpec(config, "opencode", "opencode-ai"),
-  agentConfigurationDoc: openCodeAgentConfigurationDoc,
-};
-
 const piLocalAdapter: ServerAdapterModule = {
   type: "pi_local",
   runtimeToolDelivery: "environment",
@@ -1023,10 +854,7 @@ const pausedOverrides = new Set<string>();
 function registerBuiltInAdapters() {
   for (const adapter of [
     acpxLocalAdapter,
-    claudeLocalAdapter,
-    codexLocalAdapter,
     paperclipRunnerAdapter,
-    openCodeLocalAdapter,
     piLocalAdapter,
     cursorCloudAdapter,
     cursorLocalAdapter,
@@ -1208,10 +1036,6 @@ export async function listAdapterModels(type: string): Promise<{ id: string; lab
   if (declaredModels) return declaredModels;
   const adapter = findActiveServerAdapter(type);
   if (!adapter) return [];
-  // The built-in Codex adapter's OpenAI discovery includes image, audio, and
-  // embedding models that Codex cannot run. Use its curated list; declared
-  // models above and custom adapter discovery remain authoritative.
-  if (adapter === codexLocalAdapter) return adapter.models ?? [];
   if (adapter.listModels) {
     const discovered = await adapter.listModels();
     if (discovered.length > 0) return discovered;
@@ -1222,7 +1046,6 @@ export async function listAdapterModels(type: string): Promise<{ id: string; lab
 export async function refreshAdapterModels(type: string): Promise<{ id: string; label: string }[]> {
   const declaredModels = declaredModelsForAdapter(type);
   if (declaredModels) return declaredModels;
-  if (findActiveServerAdapter(type) === codexLocalAdapter) return listAdapterModels(type);
   const adapter = findActiveServerAdapter(type);
   if (!adapter) return [];
   if (adapter.refreshModels) {

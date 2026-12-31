@@ -92,8 +92,7 @@ selected model and account stay unchanged and that the compatible executable is
 actually used. A failed installation still blocks hiring. Cloud failures must
 not display Manual debug shell commands or legacy operator hints; self-hosted
 failures retain that help.
-[Wizard controls](../../ui/src/components/OnboardingWizard.test.tsx) and
-[runtime controls](../../packages/adapters/claude-local/src/server/sandbox-cli-version.test.ts)
+[Wizard controls](../../ui/src/components/OnboardingWizard.test.tsx)
 cover these boundaries. They do not establish live Cloud onboarding success.
 
 For a new Claude agent on an explicit immutable sandbox image or a Daytona

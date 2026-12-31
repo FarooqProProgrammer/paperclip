@@ -1,5 +1,4 @@
-import { DEFAULT_CODEX_LOCAL_MODEL } from "@paperclipai/adapter-codex-local";
-import { claudeLocalReasoningEffortsForModel, DEFAULT_CLAUDE_LOCAL_MODEL } from "@paperclipai/adapter-claude-local";
+import { DEFAULT_CODEX_LOCAL_MODEL } from "@/lib/codex-compat";
 import { grokLocalReasoningEffortsForModel } from "@paperclipai/adapter-grok-local";
 import { codexReasoningEffortOptions } from "./codex-reasoning-effort";
 import { PROVIDER_ENV_KEYS } from "./provider-credential";
@@ -15,7 +14,6 @@ export const SETUP_CREDENTIAL_KEYS: Record<string, string> = {
 
 export const HERMES_PROVIDER_KEYS: Record<string, string> = {
   openrouter: "OPENROUTER_API_KEY",
-  anthropic: "ANTHROPIC_API_KEY",
   openai: "OPENAI_API_KEY",
   zai: "ZAI_API_KEY",
   "kimi-coding": "KIMI_API_KEY",
@@ -28,8 +26,6 @@ export function setupProviderKeys(adapter: string) {
 
 export function setupEfforts(adapter: string, model = ""): string[] {
   switch (adapter) {
-    case "claude_local":
-      return [...claudeLocalReasoningEffortsForModel(model || DEFAULT_CLAUDE_LOCAL_MODEL)];
     case "codex_local":
       return codexReasoningEffortOptions(model || DEFAULT_CODEX_LOCAL_MODEL)
         .map((option) => option.value)

@@ -5,7 +5,7 @@ import { companySecrets, connectionGrants, toolConnections, type Db } from "@pap
 import { mkdtemp, writeFile, rm, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { decideCodexAuthMerge, readSubscriptionAccountId, withAccountHomeSecretMutationLock } from "@paperclipai/adapter-codex-local/server";
+import { decideCodexAuthMerge, readSubscriptionAccountId, withAccountHomeSecretMutationLock } from "../lib/codex-compat.js";
 import { decideGrokAuthMerge, parseGrokAuthPayload, hasUsableGrokAuthValue } from "@paperclipai/adapter-grok-local/server";
 import { WORKSPACE_RESTORE_LOCK_TIMEOUT_CODE } from "@paperclipai/adapter-utils/workspace-restore-merge";
 import { aiConnectionService } from "./ai-connections.js";

@@ -90,25 +90,18 @@ export const AI_CONNECTION_CAPABILITIES: Record<
   } },
   anthropic: {
     name: "Claude",
-    methods: {
-      subscription: {
-        adapters: ["claude_local"],
-        envKey: "CLAUDE_CODE_OAUTH_TOKEN",
-      },
-      api_key: { adapters: ["claude_local", "pi_local"], envKey: "ANTHROPIC_API_KEY" },
-    },
+    methods: {},
   },
   openai: {
     name: "OpenAI",
     methods: {
-      subscription: { adapters: ["codex_local"], envKey: "CODEX_HOME" },
-      api_key: { adapters: ["codex_local", "pi_local"], envKey: "OPENAI_API_KEY" },
+      api_key: { adapters: ["pi_local"], envKey: "OPENAI_API_KEY" },
     },
   },
   openrouter: {
     name: "OpenRouter",
     methods: {
-      api_key: { adapters: ["opencode_local", "pi_local"], envKey: "OPENROUTER_API_KEY" },
+      api_key: { adapters: ["pi_local"], envKey: "OPENROUTER_API_KEY" },
     },
   },
   xai: {
@@ -136,10 +129,10 @@ export function isAiConnectionCompatible(
   // A fixed binding contains identity only. The service checks authoritative
   // connection metadata before resolving credentials or running the harness.
   if (adapterType === "pi_local") return (requirement.method === "api_key" || ("mode" in requirement && requirement.mode === "responsible_user"))
-    && ["openrouter", "openai", "anthropic", "google"].includes(requirement.provider)
+    && ["openrouter", "openai", "google"].includes(requirement.provider)
     && typeof model === "string" && model.startsWith(`${requirement.provider}/`);
   if ("mode" in requirement && requirement.mode !== "responsible_user" && requirement.method === "api_key")
-    return ["claude_local", "codex_local", "opencode_local", "hermes_local", "gemini_local", "grok_local", "copilot_runtime"].includes(adapterType);
+    return ["hermes_local", "gemini_local", "grok_local", "copilot_runtime"].includes(adapterType);
   const methods = AI_CONNECTION_CAPABILITIES[requirement.provider].methods;
   const candidates = "mode" in requirement && requirement.mode === "responsible_user"
     ? Object.values(methods)
@@ -225,9 +218,9 @@ export const createAiConnectionSchema = z
   .superRefine((v, ctx) => {
     if (!AI_CONNECTION_CAPABILITIES[v.provider].methods[v.method])
       ctx.addIssue({ code: "custom", message: "Unsupported sign-in method" });
-    if (v.routing && (v.method !== "api_key" || (v.routing.kind === "openrouter" && v.provider !== "openrouter") || (v.routing.kind === "bedrock" && v.provider !== "anthropic")))
+    if (v.routing && (v.method !== "api_key" || (v.routing.kind === "openrouter" && v.provider !== "openrouter")))
       ctx.addIssue({ code: "custom", message: "Routing requires the matching provider and API authentication." });
-    if (v.routing && ["gateway", "local"].includes(v.routing.kind) && v.provider !== (v.routing.protocol === "messages" ? "anthropic" : "openai"))
+    if (v.routing && ["gateway", "local"].includes(v.routing.kind) && v.provider !== "openai")
       ctx.addIssue({ code: "custom", message: "The provider must match the endpoint’s API format." });
     if (v.routing?.auth === "none") {
       if (v.apiKey || v.loginSessionId) ctx.addIssue({ code: "custom", message: "Provide only the selected authentication method." });

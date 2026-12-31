@@ -114,8 +114,6 @@ test. This adds no installation API, account grant, environment authority or
 engine fallback. Cloud UI omits manual shell debugging and legacy operator hints
 while retaining check messages and details. Local, SSH and custom
 commands remain operator-managed. Controls:
-[runtime](../../packages/adapters/claude-local/src/server/sandbox-cli-version.test.ts),
-[probe](../../packages/adapters/claude-local/src/server/test.remote.test.ts), and
 [wizard](../../ui/src/components/OnboardingWizard.test.tsx). Live managed
 authorization and subscription execution remain `not-run` for this change.
 

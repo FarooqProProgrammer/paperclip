@@ -5,8 +5,7 @@ import { logger } from "../middleware/logger.js";
 import { createHash } from "node:crypto";
 import { eq, inArray, and } from "drizzle-orm";
 import { companySecrets, companySecretVersions, userSecretDefinitions, type Db } from "@paperclipai/db";
-import { fetchCodexQuota } from "@paperclipai/adapter-codex-local/server";
-import { fetchClaudeQuota } from "@paperclipai/adapter-claude-local/server";
+import { fetchCodexQuota } from "../lib/codex-compat.js";
 import { aiConnectionService } from "./ai-connections.js";
 import { trackIdleWork } from "./task-admission.js";
 
@@ -19,7 +18,7 @@ export async function fetchCompanyQuotaWindows(db: Db, companyId: string, userId
   const service = aiConnectionService(db);
   const accounts = await service.quotaAccounts(companyId, userId);
   if (!accounts.length) {
-    return ["anthropic", "openai"].map(provider => ({ provider, ok: false,
+    return ["openai"].map(provider => ({ provider, ok: false,
       accountKey: `unconnected:${companyId}:${provider}`, source: "managed-connection",
       errorFamily: "credentials_unavailable", error: "Connect a subscription account in AI connections to view its quota.", windows: [] }));
   }
@@ -94,7 +93,7 @@ export async function fetchCompanyQuotaWindows(db: Db, companyId: string, userId
               windows = await read(auth);
             }
           } else {
-            windows = await fetchClaudeQuota(value, controller.signal);
+            return { ...base, ok: false, errorFamily: "credentials_unavailable", error: publicError, windows: [] };
           }
           return { ...base, ok: true, windows, capturedAt: new Date().toISOString() };
         } catch (error) {

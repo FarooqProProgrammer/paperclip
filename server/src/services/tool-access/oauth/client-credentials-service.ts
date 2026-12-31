@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { withAccountHomeSecretMutationLock } from "@paperclipai/adapter-codex-local/server";
+import { withAccountHomeSecretMutationLock } from "../../../lib/codex-compat.js";
 import { and, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@paperclipai/db";
 import { connectionGrants, toolApplications, toolConnections } from "@paperclipai/db";

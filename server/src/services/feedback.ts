@@ -20,9 +20,7 @@ import {
   issues,
 } from "@paperclipai/db";
 import { readPaperclipSkillSyncPreference } from "@paperclipai/adapter-utils/server-utils";
-import { claudeConfigDir, parseClaudeStreamJson } from "@paperclipai/adapter-claude-local/server";
-import { codexHomeDir, parseCodexJsonl } from "@paperclipai/adapter-codex-local/server";
-import { parseOpenCodeJsonl } from "@paperclipai/adapter-opencode-local/server";
+import { codexHomeDir, parseCodexJsonl } from "../lib/codex-compat.js";
 import {
   DEFAULT_FEEDBACK_DATA_SHARING_PREFERENCE,
   DEFAULT_FEEDBACK_DATA_SHARING_TERMS_VERSION,
@@ -467,7 +465,7 @@ async function buildClaudeTraceFiles(input: {
     }));
   }
 
-  const projectsRoot = path.join(claudeConfigDir(), "projects");
+  const projectsRoot = path.join(resolveHomeAwarePath("~/.claude"), "projects");
   const projectSessionFile = input.sessionId
     ? await findMatchingFile(projectsRoot, (_absolutePath, name) => name === `${input.sessionId}.jsonl`, 6)
     : null;
@@ -510,7 +508,7 @@ async function buildClaudeTraceFiles(input: {
   }
 
   const debugLogText = await readTextFileIfPresent(
-    input.sessionId ? path.join(claudeConfigDir(), "debug", `${input.sessionId}.txt`) : null,
+    input.sessionId ? path.join(resolveHomeAwarePath("~/.claude"), "debug", `${input.sessionId}.txt`) : null,
     input.state,
     "bundle.rawAdapterTrace.claude.debugLog",
   );
@@ -523,7 +521,7 @@ async function buildClaudeTraceFiles(input: {
     }));
   }
 
-  const taskDir = input.sessionId ? path.join(claudeConfigDir(), "tasks", input.sessionId) : null;
+  const taskDir = input.sessionId ? path.join(resolveHomeAwarePath("~/.claude"), "tasks", input.sessionId) : null;
   const taskFiles = taskDir ? await listChildFiles(taskDir) : [];
   const metadataPieces: string[] = [];
   for (const filePath of taskFiles) {
@@ -564,7 +562,7 @@ async function buildClaudeTraceFiles(input: {
       {
         adapterType: "claude_local",
         sessionId: input.sessionId,
-        summary: parseClaudeStreamJson(input.stdoutText),
+        summary: null,
       },
       input.state,
       "bundle.normalizedAdapterTrace.claude",
@@ -588,7 +586,7 @@ async function buildOpenCodeTraceFiles(input: {
       normalized: sanitizeFeedbackValue(
         {
           adapterType: "opencode_local",
-          summary: parseOpenCodeJsonl(input.stdoutText),
+          summary: null,
         },
         input.state,
         "bundle.normalizedAdapterTrace.opencode",
@@ -740,7 +738,7 @@ async function buildOpenCodeTraceFiles(input: {
       {
         adapterType: "opencode_local",
         sessionId: input.sessionId,
-        summary: parseOpenCodeJsonl(input.stdoutText),
+        summary: null,
       },
       input.state,
       "bundle.normalizedAdapterTrace.opencode",

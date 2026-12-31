@@ -86,7 +86,7 @@ import { isTailscaleNodeState } from "./connectors/tailscale/network.js";
 import {
   assertAccountHomeCacheDirStillValid,
   withAccountHomeSecretMutationLock,
-} from "@paperclipai/adapter-codex-local/server";
+} from "../lib/codex-compat.js";
 
 function latestDate(a: Date | null, b: Date | null): Date | null {
   if (!a) return b;

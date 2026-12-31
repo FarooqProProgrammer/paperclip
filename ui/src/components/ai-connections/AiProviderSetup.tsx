@@ -35,23 +35,12 @@ const providers = [
     name: "OpenAI",
     description: "ChatGPT subscription or API key",
   },
-  {
-    id: "anthropic",
-    name: "Anthropic",
-    description: "Claude subscription or API key",
-  },
   { id: "google", name: "Google", description: "Antigravity sign-in or Gemini API key" },
   { id: "xai", name: "xAI", description: "Grok subscription or API key" },
   {
     id: "openrouter",
     name: "OpenRouter",
     description: "Models through one API key",
-    advanced: true,
-  },
-  {
-    id: "bedrock",
-    name: "Amazon Bedrock",
-    description: "Bedrock API key and AWS region",
     advanced: true,
   },
   {
@@ -99,8 +88,7 @@ export function AiProviderSetup({
   const [provider, setProvider] = useState<ProviderChoice | undefined>(
     reconnect
       ? reconnect.routing?.kind === "gateway" ||
-        reconnect.routing?.kind === "local" ||
-        reconnect.routing?.kind === "bedrock"
+        reconnect.routing?.kind === "local"
         ? reconnect.routing.kind
         : reconnect.provider
       : initialProvider,
@@ -118,9 +106,6 @@ export function AiProviderSetup({
     reconnect?.routing?.auth ?? "bearer",
   );
   const [baseUrl, setBaseUrl] = useState(reconnect?.routing?.baseUrl ?? "");
-  const [region, setRegion] = useState(
-    reconnect?.routing?.region ?? "us-east-1",
-  );
   const [models, setModels] = useState(
     reconnect?.routing?.models.map((m) => m.id).join(", ") ?? "",
   );
@@ -140,15 +125,11 @@ export function AiProviderSetup({
   });
   const agentsView = useQueryView(agents);
   const label = providerLabel ?? providers.find((p) => p.id === provider)?.name ?? (provider === "github" ? "GitHub Copilot" : "provider");
-  const advanced = reconnect ? Boolean(reconnect.routing) : ["openrouter", "bedrock", "gateway", "local"].includes(provider ?? "");
+  const advanced = reconnect ? Boolean(reconnect.routing) : ["openrouter", "gateway", "local"].includes(provider ?? "");
   const nativeProvider: AiProvider =
-    provider === "bedrock"
-      ? "anthropic"
-      : provider === "gateway" || provider === "local"
-        ? protocol === "messages"
-          ? "anthropic"
-          : "openai"
-        : (provider ?? "openai");
+    provider === "gateway" || provider === "local"
+      ? "openai"
+      : (provider ?? "openai");
   const name =
     reconnect?.name ??
     `${ownership === "personal" ? "My" : "Company"} ${
@@ -182,13 +163,11 @@ export function AiProviderSetup({
         reconnect?.routing ??
         aiProviderRoutingSchema.parse({
           kind: provider,
-          protocol: provider === "bedrock" ? "bedrock" : protocol,
+          protocol,
           auth: provider === "openrouter" ? "bearer" : auth,
-          ...(provider === "bedrock"
-            ? { region }
-            : provider === "gateway" || provider === "local"
-              ? { baseUrl }
-              : {}),
+          ...(provider === "gateway" || provider === "local"
+            ? { baseUrl }
+            : {}),
           models: models
             .split(",")
             .map((id) => id.trim())
@@ -353,8 +332,6 @@ export function AiProviderSetup({
                   value={protocol}
                   onValueChange={(v) => {
                     setProtocol(v as typeof protocol);
-                    if (v !== "messages" && auth === "api_key")
-                      setAuth("bearer");
                   }}
                   disabled={Boolean(reconnect) || Boolean(initialProtocol)}
                 >
@@ -365,27 +342,13 @@ export function AiProviderSetup({
                     <SelectItem value="responses">
                       OpenAI Responses · Codex
                     </SelectItem>
-                    <SelectItem value="messages">
-                      Anthropic Messages · Claude
-                    </SelectItem>
                     <SelectItem value="chat">
-                      Chat Completions · OpenCode, Hermes
+                      Chat Completions · Hermes (OpenAI-compatible)
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </label>
             </>
-          )}
-          {provider === "bedrock" && (
-            <label className="block space-y-2 text-xs text-muted-foreground">
-              AWS region
-              <Input
-                aria-label="AWS region"
-                value={region}
-                onChange={(e) => setRegion(e.target.value)}
-                disabled={Boolean(reconnect)}
-              />
-            </label>
           )}
           {provider !== "openrouter" && (
             <label className="block space-y-2 text-xs text-muted-foreground">
@@ -400,20 +363,9 @@ export function AiProviderSetup({
                 </SelectTrigger>
                 <SelectContent className={ANALYTICS_MASK_CLASS}>
                   <SelectItem value="bearer">
-                    {provider === "bedrock"
-                      ? "Bedrock API key"
-                      : "Bearer token"}
+                    Bearer token
                   </SelectItem>
-                  {provider !== "bedrock" && (
-                    <>
-                      {protocol === "messages" && (
-                        <SelectItem value="api_key">
-                          API key · x-api-key
-                        </SelectItem>
-                      )}
-                      <SelectItem value="none">No authentication</SelectItem>
-                    </>
-                  )}
+                  <SelectItem value="none">No authentication</SelectItem>
                 </SelectContent>
               </Select>
             </label>

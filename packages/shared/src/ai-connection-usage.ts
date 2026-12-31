@@ -50,6 +50,6 @@ export interface AiConnectionUsage {
 
 export function supportsAiConnectionUsage(provider: AiProvider, method: AiAuthMethod): boolean {
   return method === "subscription"
-    ? provider === "openai" || provider === "anthropic" || provider === "xai"
+    ? provider === "openai" || provider === "xai"
     : provider === "openrouter";
 }

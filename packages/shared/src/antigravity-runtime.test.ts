@@ -23,7 +23,7 @@ describe("Antigravity native runtime identity and credentials", () => {
     expect(compatible({ provider: "google", method: "subscription" })).toBe(true);
     expect(isAiConnectionCompatible({ provider: "google", method: "subscription" }, "gemini_local")).toBe(false);
     expect(aiConnectionMetadataSchema.safeParse({ provider: "google", method: "oauth" }).success).toBe(false);
-    for (const provider of ["openai", "anthropic", "openrouter", "github", "xai"] as const) {
+    for (const provider of ["openai", "openrouter", "github", "xai"] as const) {
       expect(compatible({ provider, method: "api_key" })).toBe(false);
       expect(compatible({ provider, method: "api_key", mode: "shared",
         connectionId: "11111111-1111-4111-8111-111111111111", grantId: "22222222-2222-4222-8222-222222222222" })).toBe(false);

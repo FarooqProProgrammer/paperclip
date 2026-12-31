@@ -7,9 +7,8 @@ export async function validateAiApiKey(
   key: string,
   request: typeof fetch = fetch,
 ) {
-  if (provider === "github") throw unprocessable("Copilot requires verification in the selected execution environment.", { code: "copilot_environment_required" });
+  if (provider === "github" || provider === "anthropic") throw unprocessable("This provider is not supported.", { code: "ai_provider_unsupported" });
   const endpoints = {
-    anthropic: "https://api.anthropic.com/v1/models?limit=1",
     openai: "https://api.openai.com/v1/models",
     openrouter: "https://openrouter.ai/api/v1/key",
     xai: "https://api.x.ai/v1/models",
@@ -21,8 +20,7 @@ export async function validateAiApiKey(
       redirect: "error",
       signal: AbortSignal.timeout(15000),
       headers:
-        provider === "google" ? { "x-goog-api-key": key } : provider === "anthropic"
-          ? { "x-api-key": key, "anthropic-version": "2023-06-01" }
+        provider === "google" ? { "x-goog-api-key": key }
           : { Authorization: `Bearer ${key}` },
     });
   } catch {

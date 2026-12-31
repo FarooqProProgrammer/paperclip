@@ -1,6 +1,5 @@
 import { AdapterMark } from "@/components/AdapterMark";
-import { models as claudeModels } from "@paperclipai/adapter-claude-local";
-import { models as codexModels } from "@paperclipai/adapter-codex-local";
+import { models as codexModels } from "@/lib/codex-compat";
 import { composerDefaultModel, EFFORT_LABELS, readComposerRunSettings } from "@/components/task-chat/composer-run-settings";
 import { OrgChartControls, type OrgChartActions } from "@/components/OrgChartControls";
 import { AgentCharacter } from "@/components/AgentCharacter";
@@ -32,7 +31,7 @@ import { AGENT_ROLE_LABELS, type Agent } from "@paperclipai/shared";
 import { useCloudInstance } from "@/hooks/useCloudInstance";
 import { useHiddenSettings } from "@/hooks/useHiddenSettings";
 
-const modelLabels = new Map([...claudeModels, ...codexModels].map(model => [model.id, model.label]));
+const modelLabels = new Map(codexModels.map(model => [model.id, model.label]));
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 2;
 const FIT_PADDING = 40;

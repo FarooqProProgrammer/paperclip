@@ -176,8 +176,7 @@ Live provider authorization and task qualification remain `not-run`; see the
 [acceptance ledger](../../doc/plans/2026-10-28-cursor-cloud-native-runner.md).
 
 Scoped source-only Claude CLI preparation: both the selected environment test
-and normal CLI execution use
-[versioned sandbox preparation](../../packages/adapters/claude-local/src/server/sandbox-cli-version.ts).
+and normal CLI execution use versioned sandbox preparation.
 An outdated default sandbox command can use a private pinned compatible CLI;
 local, SSH and custom commands are not replaced. The selected model, engine,
 account and existing actor/company checks remain authoritative. Installer

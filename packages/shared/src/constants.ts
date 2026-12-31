@@ -36,8 +36,6 @@ export type AgentStatus = (typeof AGENT_STATUSES)[number];
 export const AGENT_ADAPTER_TYPES = [
   "process",
   "http",
-  "claude_local",
-  "codex_local",
   "paperclip_runner",
   "cursor_cloud",
   "gemini_local",
@@ -45,7 +43,6 @@ export const AGENT_ADAPTER_TYPES = [
   "hermes_gateway",
   "hermes_local",
   "kimi_local",
-  "opencode_local",
   "pi_local",
   "cursor",
   "openclaw_gateway",

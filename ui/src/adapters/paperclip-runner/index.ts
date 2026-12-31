@@ -1,7 +1,6 @@
 import type { PaperclipQuestion, PaperclipQuestionResponse, PaperclipQuestionSet, TranscriptEntry } from "@paperclipai/adapter-utils";
 import type { UIAdapterModule } from "../types";
-import { parseCodexStdoutLine, buildPaperclipRunnerConfig } from "@paperclipai/adapter-codex-local/ui";
-import { CodexLocalConfigFields } from "../codex-local/config-fields";
+import { parseCodexStdoutLine, buildPaperclipRunnerConfig } from "@/lib/codex-compat";
 import { isRunLogOnlyProviderEvent } from "@/components/transcript/run-log-only-events";
 
 type JsonRecord = Record<string, unknown>;
@@ -830,6 +829,6 @@ export const paperclipRunnerUIAdapter: UIAdapterModule = {
       reset: () => { state = createParserState(); },
     };
   },
-  ConfigFields: CodexLocalConfigFields,
+  ConfigFields: () => null,
   buildAdapterConfig: buildPaperclipRunnerConfig,
 };

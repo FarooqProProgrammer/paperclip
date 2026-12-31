@@ -14,21 +14,10 @@ export async function promptLlm(): Promise<LlmConfig | undefined> {
 
   if (!configureLlm) return undefined;
 
-  const provider = await p.select({
-    message: "LLM provider",
-    options: [
-      { value: "claude" as const, label: "Claude (Anthropic)" },
-      { value: "openai" as const, label: "OpenAI" },
-    ],
-  });
-
-  if (p.isCancel(provider)) {
-    p.cancel("Setup cancelled.");
-    process.exit(0);
-  }
+  const provider = "openai" as const;
 
   const apiKey = await p.password({
-    message: `${provider === "claude" ? "Anthropic" : "OpenAI"} API key`,
+    message: "OpenAI API key",
     validate: (val) => {
       if (!val) return "API key is required";
     },

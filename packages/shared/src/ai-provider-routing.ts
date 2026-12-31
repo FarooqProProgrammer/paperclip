@@ -29,28 +29,11 @@ export const aiProviderRoutingSchema = z
   .superRefine((route, ctx) => {
     const invalid = (message: string) =>
       ctx.addIssue({ code: "custom", message });
-    if (route.kind === "bedrock") {
-      if (
-        route.protocol !== "bedrock" ||
-        !route.region ||
-        route.auth !== "bearer" ||
-        route.baseUrl
-      )
-        invalid(
-          "Bedrock requires a region and a Bedrock API key.",
-        );
-    } else if (
-      route.protocol === "bedrock" ||
-      route.region
-    )
-      invalid("AWS settings require Bedrock.");
     if (
       route.kind === "openrouter" &&
       (route.baseUrl || route.auth !== "bearer")
     )
       invalid("OpenRouter uses its official endpoint and an API key.");
-    if (route.auth === "api_key" && route.protocol !== "messages")
-      invalid("API-key header authentication requires Anthropic Messages.");
     if (route.kind === "gateway" || route.kind === "local") {
       try {
         const url = new URL(route.baseUrl ?? "");
@@ -90,9 +73,6 @@ export function aiRoutingHarness(
   return (
     (
       {
-        claude: "claude_local",
-        codex: "codex_local",
-        opencode: "opencode_local",
         grok: "grok_local",
         pi: "pi_local",
       } as Record<string, string>
@@ -103,25 +83,20 @@ export function isAiRoutingCompatible(
   route: AiProviderRouting,
   harness: string,
 ): boolean {
-  if (route.kind === "bedrock") return harness === "claude_local";
+  if (route.kind === "bedrock" || route.protocol === "messages") return false;
   if (route.kind === "openrouter")
     return [
-      "claude_local",
-      "codex_local",
-      "opencode_local",
       "pi_local",
       "hermes_local",
     ].includes(harness);
-  if (route.protocol === "responses") return harness === "codex_local";
-  if (route.protocol === "messages") return harness === "claude_local";
-  return ["opencode_local", "hermes_local"].includes(harness);
+  return harness === "hermes_local";
 }
 export function aiRoutingBaseUrl(
   route: AiProviderRouting,
-  harness: string,
+  _harness: string,
 ): string {
   return route.kind === "openrouter"
-    ? `https://openrouter.ai/api${harness === "claude_local" ? "" : "/v1"}`
+    ? "https://openrouter.ai/api/v1"
     : (route.baseUrl ?? "").replace(/\/+$/, "");
 }
 
@@ -130,32 +105,30 @@ export function aiRoutingModel(
   harness: string,
   model: string,
 ): string {
-  if (!model || (harness !== "opencode_local" && !(harness === "pi_local" && route.kind === "openrouter"))) return model;
-  const prefix = route.kind === "openrouter" ? "openrouter" : "paperclip";
+  if (!model || !(harness === "pi_local" && route.kind === "openrouter")) return model;
+  const prefix = "openrouter";
   return model.startsWith(`${prefix}/`) ? model : `${prefix}/${model}`;
 }
 
 /** Catalog identity is derived from routing, including accounts saved before these rows existed. */
 export function aiConnectionCatalogSlug(provider: string, routing?: Pick<AiProviderRouting, "kind" | "protocol">): string {
   if (routing?.kind === "gateway") {
-    return routing.protocol === "messages" ? "messages-api"
-      : routing.protocol === "chat" ? "chat-completions-api" : "responses-api";
+    return routing.protocol === "chat" ? "chat-completions-api" : "responses-api";
   }
   return routing?.kind ?? provider;
 }
 
 /** Direct catalog setup presets; legacy gateway links still open their existing setup. */
 export function aiProviderSetupPreset(source: string | null): {
-  provider: "openrouter" | "bedrock" | "gateway" | "local" | "google";
+  provider: "openrouter" | "gateway" | "local" | "google";
   protocol?: AiProviderRouting["protocol"];
   label?: string;
 } | undefined {
   switch (source) {
     case "responses-api": return { provider: "gateway", protocol: "responses", label: "Responses API" };
-    case "messages-api": return { provider: "gateway", protocol: "messages", label: "Messages API" };
     case "chat-completions-api": return { provider: "gateway", protocol: "chat", label: "Chat Completions API" };
     case "google-ai": return { provider: "google" };
-    case "google": case "openrouter": case "bedrock": case "gateway": case "local": return { provider: source };
+    case "google": case "openrouter": case "gateway": case "local": return { provider: source };
     default: return undefined;
   }
 }

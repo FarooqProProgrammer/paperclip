@@ -2,7 +2,6 @@ import { assertProviderApiPlacementPolicy, managedCursorApiDefaultEnabled, resol
 import type { Db } from "@paperclipai/db";
 import { agentHarnessType, paperclipRunnerProfileForHarness, isEnvironmentDriverSupportedForAdapter, paperclipRunnerSupportsPlatform, type AgentRunnerChoice, type AgentRunnerAvailability } from "@paperclipai/shared";
 import { normalizeLegacyRunnerProvider, PAPERCLIP_RUNNER_DEFAULT_MODELS } from "@paperclipai/adapter-utils";
-import { resolveClaudeModel } from "@paperclipai/adapter-claude-local";
 import { DEFAULT_GROK_LOCAL_MODEL } from "@paperclipai/adapter-grok-local";
 import { findActiveServerAdapter, hasActiveAdapterOverride, waitForExternalAdapters } from "../adapters/registry.js";
 import { getDisabledAdapterTypes } from "./adapter-plugin-store.js";
@@ -172,7 +171,7 @@ function resolveClaudeRunnerConfig(config: Record<string, unknown>): Record<stri
       else incompatible([`env.${key}`]);
     }
   }
-  const model = resolveClaudeModel(config.model, modelEnv);
+  const model = typeof config.model === "string" && config.model.trim() ? config.model.trim() : null;
   if (!model) incompatible(["model"]);
   return { ...translated, ...(effort === undefined || effort === "" ? {} : { modelReasoningEffort: effort }), provider: "acpx", acpxAgent: "claude", model, acpxPermissionMode: translated.acpxPermissionMode ?? "approve-all", ...(config.lifecycleMode === undefined ? {} : { lifecycleMode: config.lifecycleMode }) };
 }
